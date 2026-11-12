@@ -4,6 +4,7 @@
 -- The Whole sql to make the database
 
 -- 1. ENUM TYPES CREATION
+
 CREATE TYPE enum_user_privilege AS ENUM ('admin', 'customer', 'staff_groomer');
 CREATE TYPE enum_status_akun AS ENUM ('aktif', 'nonaktif');
 CREATE TYPE enum_jenis_hewan AS ENUM ('Kucing', 'Anjing', 'Kelinci', 'Burung');
