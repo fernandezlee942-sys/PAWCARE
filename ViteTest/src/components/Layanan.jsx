@@ -1,6 +1,13 @@
+import './css/HomeStyle.css'
+import './css/LayananStyle.css'
+import BannerBottom from './BannerBottom'
+import BannerTop from './BannerTop'
+
 function Layanan(){
     return(
     <div className="bg-page text-ink font-body ContentWrapper">
+        <BannerTop/>
+
         <main>
             <section className="bg-(--tint-1)">
             <div className="max-w-6xl mx-auto px-4 sm:px-5 py-10 sm:py-14 text-center md:text-left">
@@ -91,6 +98,7 @@ function Layanan(){
         </footer>
 
         <div id="toast" className="toast" role="status"></div>
+        <BannerBottom/>
     </div>
     )
 }

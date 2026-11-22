@@ -1,6 +1,11 @@
+import './css/HomeStyle.css'
+import BannerBottom from './BannerBottom'
+import BannerTop from './BannerTop'
+
 function Home(){
     return(
     <div>
+        <BannerTop/>
         <main className="ContentWrapper">
             <section
                 className="max-w-6xl mx-auto px-4 sm:px-5 pt-8 sm:pt-10 pb-10 sm:pb-12 grid md:grid-cols-2 gap-8 items-center">
@@ -233,6 +238,7 @@ function Home(){
             </form>
         </dialog>
         <div id="toast" className="toast" role="status"></div>
+        <BannerBottom/>
     </div>
 
     )
@@ -242,8 +248,3 @@ export default Home
 
 
 
-{/* 
-    <script src="js/DataProduk.js"></script>
-    <script src="js/shared.js"></script>
-    <script src="js/ScriptHome.js"></script>
-    <script src="js/Accordion.js"></script> */}

@@ -1,6 +1,13 @@
+import './css/HomeStyle.css'
+import './css/TroliStyle.css'
+import BannerBottom from './BannerBottom'
+import BannerTop from './BannerTop'
+
+
 function Troli(){
     return(
     <div className="bg-page text-ink font-body ContentWrapper">
+        <BannerTop/>
         <main className="max-w-6xl mx-auto px-5 pt-8 pb-16">
             <h1 className="font-display text-3xl sm:text-4xl font-bold">Troli Belanja</h1>
             <p className="mt-1 text-muted">Cek ulang pesanan Anda sebelum checkout.</p>
@@ -150,7 +157,7 @@ function Troli(){
         </dialog>
 
         <div id="toast" className="toast" role="status" aria-live="polite"></div>
-
+        <BannerBottom/>
     </div>
     )
 }

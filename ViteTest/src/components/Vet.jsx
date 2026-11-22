@@ -1,9 +1,11 @@
-import './css/'
-
+import './css/HomeStyle.css'
+import BannerBottom from './BannerBottom'
+import BannerTop from './BannerTop'
 
 function Vet(){
     return(
     <div class="bg-page text-ink font-body ContentWrapper">
+        <BannerTop/>
         <main>
             <section class="bg-(--tint-1)">
                 <div class="max-w-6xl mx-auto px-4 sm:px-5 pt-10 sm:pt-14 text-center md:text-left">
@@ -31,6 +33,7 @@ function Vet(){
 
 
         <div id="toast" class="toast" role="status"></div>
+        <BannerBottom/>
     </div>
     )
 }

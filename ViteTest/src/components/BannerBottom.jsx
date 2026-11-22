@@ -1,23 +1,25 @@
-function BannerBottom(){
+import './css/HomeStyle.css'
+import { Link } from 'react-router-dom';
 
+function BannerBottom(){
     return(
         <div>
             <nav id="BannerBottom">
-                <a href="Layanan.html">
-                    <img src="logo/logo2.png" alt="MainPg" id="MainPgImg"/>
-                </a>
-                <a href="index.html#produk">
-                    <img src="logo/Troli.png" alt="Troli" id="TroliImg"/>
-                </a>
-                <a href="index.html">
-                    <img src="logo/home.png" alt="Home" id="HomeImg"/>
-                </a>
-                <a href="vet.html">
-                    <img src="logo/layanan.png" alt="Home" id="LayananImg"/>
-                </a>
-                <a href="index.html#Contact">
-                    <img src="logo/contactperson.png" alt="Contact" id="ContactImg"/>
-                </a>
+                <Link to="/layanan">
+                    <img src="/logo/logo2.png" alt="MainPg" id="MainPgImg" />
+                </Link>
+                <Link to="/#produk">
+                    <img src="/logo/Troli.png" alt="Troli" id="TroliImg" />
+                </Link>
+                <Link to="/">
+                    <img src="/logo/home.png" alt="Home" id="HomeImg" />
+                </Link>
+                <Link to="/vet">
+                    <img src="/logo/layanan.png" alt="Layanan" id="LayananImg" />
+                </Link>
+                <Link to="/#Contact">
+                    <img src="/logo/contactperson.png" alt="Contact" id="ContactImg" />
+                </Link>
             </nav>
         </div>
     )
