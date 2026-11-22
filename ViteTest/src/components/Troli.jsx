@@ -3,6 +3,8 @@ import './css/TroliStyle.css'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
 
+import { ScriptTroli } from '../js/ScriptTroli'
+import { DataProdukDummy } from '../js/DataProduk'
 
 function Troli(){
     return(

@@ -2,7 +2,8 @@ import './css/HomeStyle.css'
 import './css/LayananStyle.css'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
-
+import { Shared } from '../js/Shared'
+import { LayananScript } from '../js/LayananScript'
 function Layanan(){
     return(
     <div className="bg-page text-ink font-body ContentWrapper">

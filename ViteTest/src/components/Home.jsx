@@ -1,7 +1,10 @@
 import './css/HomeStyle.css'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
-
+import { DataProdukDummy } from '../js/DataProduk'
+import { Shared } from '../js/Shared'
+import { ScriptHome } from '../js/ScriptHome'
+import { Accordion } from '../js/Accordion'
 function Home(){
     return(
     <div>

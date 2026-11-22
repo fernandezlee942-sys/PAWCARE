@@ -2,7 +2,7 @@ import './css/Account.css'
 import './css/HomeStyle.css'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
-
+import { Account } from '../js/Account'
 function Account(){
 
     return(

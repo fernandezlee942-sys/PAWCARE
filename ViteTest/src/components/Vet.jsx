@@ -2,6 +2,9 @@ import './css/HomeStyle.css'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
 
+import { Shared } from '../js/Shared'
+import { Vet } from '../js/Vet'
+
 function Vet(){
     return(
     <div class="bg-page text-ink font-body ContentWrapper">
