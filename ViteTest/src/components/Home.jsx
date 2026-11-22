@@ -1,11 +1,10 @@
 import './css/HomeStyle.css'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
-import { DataProdukDummy as DataProduk} from '../js/DataProduk'
-import { Shared } from '../js/Shared'
-import { ScriptHome } from '../js/ScriptHome'
 import { Accordion } from '../js/Accordion'
+
 function Home(){
+    Accordion()
     return(
     <div>
         <BannerTop/>
@@ -224,8 +223,7 @@ function Home(){
                 <h3 id="sub-title" className="font-display text-xl font-semibold">Langganan produk</h3>
                 <p id="sub-name" className="mt-1 font-semibold text-brand-strong"></p>
                 <label htmlFor="sub-qty" className="field-label">Jumlah tiap kirim</label>
-                <input id="sub-qty" type="number" min="1" max="10" value="1"
-                    className="search-input w-full px-4 py-2.5 rounded-2xl"/>
+                <input id="sub-qty" type="number" min="1" max="10" value="1" className="search-input w-full px-4 py-2.5 rounded-2xl"/>
                 <label htmlFor="sub-freq" className="field-label">Dikirim</label>
                 <select id="sub-freq" className="search-input w-full px-4 py-2.5 rounded-2xl">
                     <option value="14">Setiap 2 minggu</option>
