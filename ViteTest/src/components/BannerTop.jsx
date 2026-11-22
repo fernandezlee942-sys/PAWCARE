@@ -3,7 +3,7 @@ function BannerTop(){
         <div>
             <header id="Banner">
                 <img src="logo/logo1.png" alt="Logo1" id="Logo1Img"/>
-                <h1 style="font-size: 3vw;">Pawcare</h1>
+                <h1 style={{ fontSize: '3vw' }}>Pawcare</h1>
                 
                 <div class="TopRightDivBanner">
                     <a href="#Location">

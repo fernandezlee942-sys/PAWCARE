@@ -30,30 +30,30 @@ function Home(){
                 <h2 className="font-display text-2xl sm:text-3xl font-bold">Layanan</h2>
                 <p className="mt-1 text-muted">Pilih layanan, lalu booking jadwal dan cabang yang paling dekat.</p>
                 <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                    <a href="vet.html#booking" className="card svc p-5" style="--c:var(--tint-1)"><span
-                            className="svc-ico">🩺</span>
+                    <a href="vet.html#booking" className="card svc p-5" style={{ '--c': 'var(--tint-1)' }}>
+                        <span className="svc-ico">🩺</span>
                         <h3 className="font-display text-lg font-semibold">Dokter hewan</h3>
                         <p className="text-muted text-sm mt-1">Konsultasi dan pemeriksaan umum.</p>
                         <p className="mt-3 font-bold text-brand-strong">Mulai Rp 120.000</p>
                     </a>
-                    <a href="vet.html#booking" className="card svc p-5" style="--c:var(--tint-2)"><span
-                            className="svc-ico">💉</span>
+                    <a href="vet.html#booking" className="card svc p-5" style={{ '--c': 'var(--tint-2)' }}>
+                        <span className="svc-ico">💉</span>
                         <h3 className="font-display text-lg font-semibold">Vaksinasi</h3>
                         <p className="text-muted text-sm mt-1">Vaksin rutin sesuai usia hewan.</p>
                         <p className="mt-3 font-bold text-brand-strong">Mulai Rp 200.000</p>
                     </a>
-                    <a href="Layanan.html" className="card svc p-5" style="--c:var(--tint-3)"><span className="svc-ico">🛁</span>
+                    <a href="Layanan.html" className="card svc p-5" style={{ '--c': 'var(--tint-3)' }}>
+                        <span className="svc-ico">🛁</span>
                         <h3 className="font-display text-lg font-semibold">Grooming</h3>
                         <p className="text-muted text-sm mt-1">Paket Basic, Premium, dan Deluxe.</p>
                         <p className="mt-3 font-bold text-brand-strong">Mulai Rp 50.000</p>
                     </a>
-                    <a href="vet.html#booking" className="card svc p-5" style="--c:var(--tint-4)"><span
-                            className="svc-ico">🏡</span>
+                    <a href="vet.html#booking" className="card svc p-5" style={{ '--c': 'var(--tint-4)' }}>
+                        <span className="svc-ico">🏡</span>
                         <h3 className="font-display text-lg font-semibold">Pet hotel</h3>
                         <p className="text-muted text-sm mt-1">Kennel bersih, dipantau setiap hari.</p>
                         <p className="mt-3 font-bold text-brand-strong">Rp 90.000 / malam</p>
-                    </a>
-                </div>
+                    </a>                </div>
                 <div className="mt-4 text-sm"><a href="vet.html#dokter" className="back-link">Lihat dokter dan cabang →</a></div>
             </section>
 
@@ -73,8 +73,7 @@ function Home(){
                         <button className="chip" data-cat="Obat" aria-pressed="false">Obat</button>
                     </div>
 
-                    <input id="search" type="search" placeholder="Cari produk..." aria-label="Cari produk"
-                        className="search-input w-full md:w-72 px-4 py-2.5 rounded-full">
+                    <input id="search" type="search" placeholder="Cari produk..." aria-label="Cari produk" className="search-input w-full md:w-72 px-4 py-2.5 rounded-full"/>
                 </div>
 
                 <p className="sub-banner mt-4">Makanan dan obat rutin? Pilih <b>Langganan</b> di kartu produk, kami kirim
@@ -148,14 +147,14 @@ function Home(){
                 <h1>Customer Support</h1>
                 <hr/>
                 Email - ferfer123@gmail.com
-                <div style="display: flex; justify-items: center; align-items: center; gap: 6px;">
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px' }}>
                     Social Media - 
                     <a target="_blank" href="https://www.instagram.com/prabowo/">
                         <img src="logo/IG.png" width="20px" height="20px" alt=""/>
                     </a>
                 </div>
 
-                <div className="WAcontainer" style="margin-top: 0px;">
+                <div className="WAcontainer" style={{marginTop: '0px'}}>
                     Whastaspp :  
                     <a target="_blank" href="https://wa.me/6281265254534?text=Fernandez%20ganteng%20sekali!">+6281265254534</a>
                 </div>
