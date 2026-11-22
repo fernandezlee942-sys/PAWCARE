@@ -3,7 +3,7 @@ import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
 
 import { Shared } from '../js/Shared'
-import { Vet } from '../js/Vet'
+import { Vet as Vetscript } from '../js/Vet'
 
 function Vet(){
     return(

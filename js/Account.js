@@ -1,4 +1,4 @@
-export function Account(){
+export function Account(){  
     document.addEventListener('DOMContentLoaded', () => {
         const loginBox = document.getElementById('login-box');
         const registerBox = document.getElementById('register-box');
