@@ -1,3 +1,5 @@
+// import bcrypt from 'bcrypt'
+import { supabase } from "../../utils/supabase";
 export function Account(){
     document.addEventListener('DOMContentLoaded', () => {
         const loginBox = document.getElementById('login-box');
@@ -77,7 +79,9 @@ export function Account(){
                 } else {
                     alert(result.message);
                 }
-            } catch (err) {
+            } 
+            
+            catch (err) {
                 console.error('Error:', err);
                 alert('Terjadi kesalahan saat menghubungkan ke server.');
             }

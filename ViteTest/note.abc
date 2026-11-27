@@ -14,12 +14,6 @@ cek package.json sama viteconfig js buat kalo ada masalah dgn dependencies
 
 
 
-
-
-
-
-
-
 npm init -y
 npm install express
 
