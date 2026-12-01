@@ -1,0 +1,12 @@
+class -> classname
+label kadang kan ad yg punya for, nah itu ubah jdi htmlFor
+
+elemen hrs nutup diri sendiri 
+kadang kan ad kek <br> -> <br />
+
+
+style formatting
+HTML: <div style="background-color: red; font-size: 14px;"></div>
+JSX: <div style={{ backgroundColor: 'red', fontSize: '14px' }}></div>
+
+{{}} di style, itu karna {bground color itu kek semacam item javascript buat styling}

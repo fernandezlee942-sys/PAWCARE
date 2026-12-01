@@ -1,0 +1,61 @@
+import React, { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { ToastProvider } from './logic/toast.jsx';
+import { AuthProvider } from './logic/auth.jsx';
+import { PetsProvider } from './logic/pets.jsx';
+import { ShopProvider } from './logic/shop.jsx';
+import { BookingProvider } from './logic/booking.jsx';
+import Home from './components/Home';
+import Layanan from './components/Layanan';
+import Vet from './components/Vet';
+import Troli from './components/Troli';
+import Account from './components/Account';
+import Item from './components/Item';
+import Admin from './components/Admin';
+import Forbidden from './components/403';
+import NotFound from './components/404';
+
+// Gulir ke elemen tujuan saat URL memakai hash (mis. /#produk, /vet#booking),
+// dan kembali ke atas saat pindah halaman tanpa hash.
+function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const el = document.querySelector(hash);
+      if (el) { el.scrollIntoView({ behavior: 'smooth' }); return; }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
+function App() {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <PetsProvider>
+          <ShopProvider>
+            <BookingProvider>
+      <BrowserRouter>
+        <ScrollToHash />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/layanan" element={<Layanan />} />
+          <Route path="/vet" element={<Vet />} />
+          <Route path="/troli" element={<Troli />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/item/:id" element={<Item />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/403" element={<Forbidden />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+            </BookingProvider>
+          </ShopProvider>
+        </PetsProvider>
+      </AuthProvider>
+    </ToastProvider>
+  );
+}
+
+export default App;
