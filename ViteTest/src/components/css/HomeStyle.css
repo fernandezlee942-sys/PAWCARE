@@ -115,12 +115,12 @@ font-size: var(--h1FontSizeGeneral);
 
 /* #region cursor */
 html, body, * {
-cursor: url('../img/BearCursor.png'), auto;
+cursor: url('/img/BearCursor.png'), auto;
 /* margin: 0; */
 }
 
 a, a img, button, input, select, textarea, [role="button"], summary {
-cursor: url(../img/BearCursorInteraction.png), auto;
+cursor: url(/img/BearCursorInteraction.png), auto;
 }
 /* #endregion */
 
@@ -765,4 +765,32 @@ a:focus-visible {
 #BannerBottom{
     bottom: 0;
     left: 0;
+}
+
+/* Baris kontak Customer Support: label sejajar rata kiri,
+   ikon social media sebaris horizontal (bukan menumpuk ke bawah) */
+#Contact .contact-rows{
+display: flex;
+flex-direction: column;
+gap: 10px;
+margin: 14px 0px;
+}
+#Contact .contact-row{
+display: flex;
+align-items: center;
+gap: 12px;
+}
+#Contact .contact-row > *{
+margin: 0px;
+}
+#Contact .contact-label{
+min-width: 110px;
+}
+#Contact .contact-icons{
+display: inline-flex;
+align-items: center;
+gap: 10px;
+}
+#Contact .contact-icons img{
+display: block;
 }

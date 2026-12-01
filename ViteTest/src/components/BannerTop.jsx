@@ -1,8 +1,8 @@
 import './css/HomeStyle.css'
 import { Link } from 'react-router-dom';
 
-function BannerTop(){
-    return(
+function BannerTop() {
+    return (
         <div>
             <header id="Banner">
                 <Link to="/">
@@ -18,9 +18,8 @@ function BannerTop(){
                         <img src="/logo/akun.png" alt="Akun" id="AkunImg" />
                     </Link>
                 </div>
-            </header>            
+            </header>
         </div>
     )
 }
 export default BannerTop
-

@@ -2,26 +2,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
 
 html, body, * {
-    cursor: url('../img/BearCursor.png'), auto;
+    cursor: url('/img/BearCursor.png'), auto;
 /* margin: 0; */
 }
 
 a, a img, button, input, select, textarea, [role="button"], summary {
-    cursor: url(../img/BearCursorInteraction.png), auto;
-}
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
-}
-
-body {
-    background-color: #fdf4e3;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+    cursor: url(/img/BearCursorInteraction.png), auto;
 }
 
 .container {
@@ -125,4 +111,12 @@ body {
 .switch-form a:hover {
     color: #c2410c;
     text-decoration: underline;
+}
+/* pembungkus form login/register: kartu kecil di tengah halaman akun.
+   Dulu aturan body{display:flex} + .container di root halaman yang mengerjakan ini,
+   tapi itu merusak layout halaman akun (dan halaman lain) di versi React. */
+.acc-auth-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 40px;
 }

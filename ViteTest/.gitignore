@@ -27,4 +27,4 @@ bin/
 Test/
 Temp/
 
-.env
+*.env

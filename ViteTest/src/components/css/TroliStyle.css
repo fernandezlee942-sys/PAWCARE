@@ -1,10 +1,10 @@
 html, body, * {
-    cursor: url('../img/BearCursor.png'), auto;
+    cursor: url('/img/BearCursor.png'), auto;
 /* margin: 0; */
 }
 
 a, a img, button, input, select, textarea, [role="button"], summary {
-    cursor: url(../img/BearCursorInteraction.png), auto;
+    cursor: url(/img/BearCursorInteraction.png), auto;
 }
 
 :root {
@@ -246,12 +246,12 @@ button { cursor: pointer; }
 .empty-icon { font-size: 48px; margin-bottom: 8px; }
 
 /* ===== Modal ===== */
-.modal {
+.checkout-modal {
     border: 0; padding: 0; border-radius: 24px; width: min(560px, calc(100% - 24px));
     margin: auto; background: #fff; color: var(--ink);
     box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
 }
-.modal::backdrop { background: rgba(43, 33, 24, .5); backdrop-filter: blur(2px); }
+.checkout-modal::backdrop { background: rgba(43, 33, 24, .5); backdrop-filter: blur(2px); }
 .modal-body { padding: 24px; max-height: 90vh; overflow: auto; }
 .field { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
 .field input, .field textarea { font-weight: 500; }
