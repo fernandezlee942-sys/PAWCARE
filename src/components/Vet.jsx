@@ -8,7 +8,8 @@ import { useBooking } from '../logic/booking.jsx'
 import { usePets } from '../logic/pets.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
-import { rp, JAM, JENIS_HEWAN, tanggalLokal } from '../logic/utils.js'
+import { rp, JAM, tanggalLokal, PET_KOSONG, petPayload } from '../logic/utils.js'
+import PetFields from './PetFields'
 
 /* Port penuh Vet.js (dulu 454 baris DOM) ke React.
    Booking mengikuti tabel service_bookings; dokter dari veterinarians,
@@ -123,7 +124,11 @@ function Vet() {
                                             deskripsi={'Telp: ' + d.no_telepon}
                                             tengah={rate('doctor', d.id_dokter)}
                                             tombol="Booking dokter ini"
-                                            onKlik={() => { setPilihan({ service: 10, dokter: d.id_dokter }); bukaTab('booking', true); }} />
+                                            onKlik={() => {
+                                                const konsul = booking.SERVICES.find((s) => s.tipe_layanan === 'Konsultasi');
+                                                setPilihan({ service: konsul?.id_service, dokter: d.id_dokter });
+                                                bukaTab('booking', true);
+                                            }} />
                                     ))}
                                 </div>
                             </>
@@ -182,8 +187,7 @@ function BookingForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
     const hariIni = tanggalLokal();
     const layananKlinik = booking.SERVICES.filter((s) => s.tipe_layanan !== 'Grooming');
     const [petSel, setPetSel] = useState('');
-    const [namaBaru, setNamaBaru] = useState('');
-    const [jenisBaru, setJenisBaru] = useState('');
+    const [petForm, setPetForm] = useState(PET_KOSONG);
     const [svcId, setSvcId] = useState(pilihan.service ? String(pilihan.service) : '');
     const [branchId, setBranchId] = useState('');
     const [dokterId, setDokterId] = useState(pilihan.dokter ? String(pilihan.dokter) : '');
@@ -210,8 +214,9 @@ function BookingForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
         if (!auth.user) { toast('Masuk dulu untuk membuat booking'); return; }
         const er = {};
         if (petBaru) {
-            if (namaBaru.trim().length < 2) er.pn = 'Isi nama hewan.';
-            if (!jenisBaru) er.pj = 'Pilih jenis hewan.';
+            if (petForm.nama_hewan.trim().length < 2) er.nama_hewan = 'Isi nama hewan.';
+            if (!petForm.jenis_hewan) er.jenis_hewan = 'Pilih jenis hewan.';
+            if (petForm.berat_kg !== '' && !(Number(petForm.berat_kg) >= 0 && Number(petForm.berat_kg) < 1000)) er.berat_kg = 'Berat tidak valid.';
         } else if (!petSel) er.pet = 'Pilih hewan.';
         if (!service) er.svc = 'Pilih layanan.';
         if (!branchId) er.br = 'Pilih cabang.';
@@ -233,10 +238,7 @@ function BookingForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
 
         let petId = petSel;
         if (petBaru) {
-            const p = await pets.addPet({
-                user_id: auth.user.id_user, nama_hewan: namaBaru.trim(), jenis_hewan: jenisBaru,
-                ras: null, jenis_kelamin: null, tanggal_lahir: null, berat_kg: null, alergi: null, catatan_khusus: null,
-            });
+            const p = await pets.addPet(petPayload(auth.user.id_user, petForm));
             if (!p) return;
             petId = p.id_pet;
         }
@@ -245,6 +247,7 @@ function BookingForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
             service_id: service.id_service, branch_id: Number(branchId),
             kennel_id: isHotel ? Number(kennelId) : null,
             dokter_id: needsDokter ? Number(dokterId) : null,
+            tindakan: service.nama_layanan,
             booking_time: isHotel ? `${ci}T09:00` : `${bt}T${jm}`,
             check_in_time: isHotel ? ci : null,
             check_out_time: isHotel ? co : null,
@@ -482,7 +485,7 @@ function RiwayatView() {
                 {recs.length ? recs.map((r) => (
                     <article key={r.id_medical_record} className={K.panel}>
                         <h3 className="font-display text-xl font-semibold">{pets.petById(r.pet_id)?.nama_hewan || ''}</h3>
-                        <p className="mt-1">{r.diagnosis}</p>
+                        <p className="mt-1">{r.diagnosis || 'Menunggu pemeriksaan dokter'}</p>
                         <p className="mt-2 text-sm text-muted">Resep: {r.resep_obat}<br />Tindakan: {r.tindakan}<br />{r.record_date} · {booking.vetById(r.dokter_id)?.nama_dokter || ''}</p>
                     </article>
                 )) : <p className="text-muted">Belum ada rekam medis.</p>}

@@ -9,6 +9,8 @@ import { useBooking } from '../logic/booking.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
 import { rp, openDialog, closeDialog } from '../logic/utils.js'
+import { usePets } from '../logic/pets.jsx'
+
 
 const CATS = ['All', 'Cat', 'Dog', 'Food', 'Accessories', 'Obat'];
 const isSub = (p) => p.cats.includes('Food') || p.cats.includes('Obat');
@@ -18,6 +20,7 @@ function Home() {
     const shop = useShop();
     const booking = useBooking();
     const auth = useAuth();
+    const pets = usePets();
     const toast = useToast();
     const navigate = useNavigate();
     const [activeCat, setActiveCat] = useState('All');
@@ -29,6 +32,7 @@ function Home() {
     const [subItem, setSubItem] = useState(null);
     const [subQty, setSubQty] = useState(1);
     const [subFreq, setSubFreq] = useState('30');
+    const [subPet, setSubPet] = useState('');
     const FREQ_LABEL = { '14': 'Setiap 2 minggu', '30': 'Setiap bulan', '60': 'Setiap 2 bulan' };
     const nextDate = (d) => { const t = new Date(); t.setDate(t.getDate() + Number(d)); return t.toISOString().slice(0, 10); };
 
@@ -36,13 +40,14 @@ function Home() {
         setSubItem(p);
         setSubQty(1);
         setSubFreq('30');
+        setSubPet(String(pets.myPets[0]?.id_pet ?? ''));
         openDialog(dlgRef.current);
     }
     async function confirmSub() {
         if (!subItem) return;
         const r = await shop.addSubscription({
             product: subItem, jumlah: Number(subQty) || 1,
-            frekuensi: FREQ_LABEL[subFreq], nextDate: nextDate(subFreq),
+            frekuensi: FREQ_LABEL[subFreq], nextDate: nextDate(subFreq), petId: subPet,
         });
         if (!r.ok) { toast(r.msg); return; }
         toast('Langganan ' + subItem.nama_produk + ' aktif');
@@ -332,6 +337,12 @@ function Home() {
                 <form id="sub-form" onSubmit={(e) => e.preventDefault()}>
                     <h3 id="sub-title" className="font-display text-xl font-semibold">Langganan produk</h3>
                     <p id="sub-name" className="mt-1 font-semibold text-brand-strong">{subItem?.nama_produk}</p>
+                    <label htmlFor="sub-pet" className="field-label">Untuk hewan</label>
+                    <select id="sub-pet" className="search-input w-full px-4 py-2.5 rounded-2xl"
+                        value={subPet} onChange={(e) => setSubPet(e.target.value)}>
+                        {pets.myPets.length === 0 && <option value="">Belum ada hewan (tambah di halaman Akun)</option>}
+                        {pets.myPets.map((p) => <option key={p.id_pet} value={p.id_pet}>{p.nama_hewan} ({p.jenis_hewan})</option>)}
+                    </select>
                     <label htmlFor="sub-qty" className="field-label">Jumlah tiap kirim</label>
                     <input id="sub-qty" type="number" min="1" max="10" value={subQty}
                         onChange={(e) => setSubQty(e.target.value)} className="search-input w-full px-4 py-2.5 rounded-2xl" />

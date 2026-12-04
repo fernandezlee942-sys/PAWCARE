@@ -67,7 +67,6 @@ export function BookingProvider({ children }) {
       user_id: data.user_id, pet_id: data.pet_id,
       service_id: data.service_id, branch_id: data.branch_id,
       kennel_id: data.kennel_id ?? null,
-      dokter_id: data.dokter_id ?? null,
       booking_time: String(data.booking_time).replace('T', ' ') + ':00',
       check_in_time: data.check_in_time ? data.check_in_time + ' 09:00:00' : null,
       check_out_time: data.check_out_time ? data.check_out_time + ' 09:00:00' : null,
@@ -77,7 +76,37 @@ export function BookingProvider({ children }) {
     if (error || !row) { toast('Gagal menyimpan booking ke database'); return null; }
     const mapped = mapBooking(row);
     setBookings((prev) => [...prev, mapped]);
+    if (data.dokter_id) {
+      const { data: rec, error: recErr } = await supabase.from('pet_medical_records').insert({
+        pet_id: data.pet_id, booking_id: row.id_booking, dokter_id: data.dokter_id,
+        tindakan: data.tindakan || null,
+        record_date: String(data.booking_time).replace('T', ' ') + ':00',
+      }).select().single();
+      if (recErr || !rec) toast('Booking tersimpan, tapi dokter yang dipilih gagal dicatat');
+      else setMedrecs((prev) => [...prev, mapMedrec(rec)]);
+    }
     return mapped;
+  }
+
+  async function addMedrec(data) {
+    if (!supabase) { toast('Database belum tersambung'); return null; }
+    const row = {
+      pet_id: data.pet_id, booking_id: data.booking_id ?? null, dokter_id: data.dokter_id,
+      diagnosis: data.diagnosis || null, resep_obat: data.resep_obat || null,
+      tindakan: data.tindakan || null,
+    };
+    if (data.record_date) row.record_date = String(data.record_date).replace('T', ' ') + ':00';
+    const { data: rec, error } = await supabase.from('pet_medical_records').insert(row).select().single();
+    if (error || !rec) { toast('Gagal menyimpan rekam medis ke database'); return null; }
+    const mapped = mapMedrec(rec);
+    setMedrecs((prev) => [...prev, mapped]);
+    return mapped;
+  }
+  async function deleteMedrec(id) {
+    if (!supabase) return;
+    const { error } = await supabase.from('pet_medical_records').delete().eq('id_medical_record', id);
+    if (error) { toast('Gagal menghapus rekam medis di database'); return; }
+    setMedrecs((prev) => prev.filter((m) => m.id_medical_record !== id));
   }
 
   /* ----- ulasan layanan/dokter (lokal — tidak ada tabelnya) ----- */
@@ -158,12 +187,16 @@ export function BookingProvider({ children }) {
     setKennels((prev) => prev.filter((k) => k.id_kennel !== id));
   }
 
+  const bookingsView = bookings.map((b) => ({
+    ...b,
+    dokter_id: medrecs.find((m) => m.booking_id === b.id_booking)?.dokter_id ?? null,
+  }));
+
   const value = {
     SERVICES: services, BRANCHES: branches, VETS: vets, KENNELS: kennels,
-    medrecs, bookings, reviews,
+    medrecs, bookings: bookingsView, reviews,
     serviceById, branchById, vetById, kennelById,
-    addBooking, addReview,
-    addVet, deleteVet, addService, deleteService, addBranch, deleteBranch,
+    addBooking, addReview, addMedrec, deleteMedrec, addVet, deleteVet, addService, deleteService, addBranch, deleteBranch,
     addKennel, deleteKennel,
   };
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;

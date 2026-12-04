@@ -13,6 +13,25 @@ export const SHIP_FEE = 15000;
 export const VOUCHERS = { PAWCARE10: 0.10 };
 export const JENIS_HEWAN = ['Kucing', 'Anjing', 'Kelinci', 'Burung'];
 
+export const PET_KOSONG = {
+  nama_hewan: '', jenis_hewan: '', ras: '', jenis_kelamin: '',
+  tanggal_lahir: '', berat_kg: '', alergi: '', catatan_khusus: '',
+};
+
+export function petPayload(userId, f) {
+  return {
+    user_id: userId,
+    nama_hewan: f.nama_hewan.trim(),
+    jenis_hewan: f.jenis_hewan,
+    ras: f.ras.trim() || null,
+    jenis_kelamin: f.jenis_kelamin || null,
+    tanggal_lahir: f.tanggal_lahir || null,
+    berat_kg: f.berat_kg === '' ? null : Number(f.berat_kg),
+    alergi: f.alergi.trim() || null,
+    catatan_khusus: f.catatan_khusus.trim() || null,
+  };
+}
+
 export function tanggalLokal(d = new Date()) {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
   return z.toISOString().split('T')[0];
@@ -93,6 +112,7 @@ export function mapProduct(row) {
       id_variant: v.id_variant ?? row.id_product, product_id: row.id_product,
       sku: v.sku || null, nama_varian: v.nama_varian || 'Standard',
       harga: Number(v.harga ?? 0), stok: v.stok ?? 0,
+      tanggal_kadaluarsa: v.tanggal_kadaluarsa || null, berat_gram: v.berat_gram ?? null,
     },
   };
 }
@@ -149,7 +169,7 @@ export function mapBooking(row) {
   return {
     id_booking: row.id_booking, booking_code: row.booking_code,
     user_id: row.user_id, pet_id: row.pet_id, service_id: row.service_id,
-    branch_id: row.branch_id, kennel_id: row.kennel_id, dokter_id: row.dokter_id ?? null,
+    branch_id: row.branch_id, kennel_id: row.kennel_id, dokter_id: null,
     booking_time: String(row.booking_time).slice(0, 16),
     check_in_time: row.check_in_time ? String(row.check_in_time).slice(0, 10) : null,
     check_out_time: row.check_out_time ? String(row.check_out_time).slice(0, 10) : null,

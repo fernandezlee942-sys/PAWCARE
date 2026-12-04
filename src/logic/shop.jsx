@@ -51,7 +51,7 @@ export function ShopProvider({ children }) {
     (async () => {
       try {
         const [prodRes, catRes, brandRes, ordRes, odRes, prRes, subRes, sdRes] = await Promise.all([
-          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
+          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori), brands(nama_brand),product_variants(id_variant, sku, nama_varian, harga, stok, tanggal_kadaluarsa, berat_gram)').order('id_product'),
           supabase.from('categories').select('*').order('id_category'),
           supabase.from('brands').select('*').order('id_brand'),
           supabase.from('orders').select('*').order('id_order', { ascending: false }),
@@ -122,8 +122,8 @@ export function ShopProvider({ children }) {
     if (ada) setWish(wish.filter((w) => w !== id));
     else setWish([...wish, id]);
     if (supabase && user) {
-      if (ada) supabase.from('wishlists').delete().eq('user_id', user.id_user).eq('product_id', id).then(() => {});
-      else supabase.from('wishlists').insert({ user_id: user.id_user, product_id: id }).then(() => {});
+      if (ada) supabase.from('wishlists').delete().eq('user_id', user.id_user).eq('product_id', id).then(() => { });
+      else supabase.from('wishlists').insert({ user_id: user.id_user, product_id: id }).then(() => { });
     }
     return ada ? 'Dihapus dari wishlist' : 'Ditambahkan ke wishlist ❤️';
   }
@@ -150,10 +150,8 @@ export function ShopProvider({ children }) {
     }));
     const { data: ord, error } = await supabase.from('orders')
       .insert({
-        user_id: user.id_user, total_harga: total, status_order: 'menunggu_pembayaran',
-        nama_penerima: buyer?.nama_lengkap || null, no_hp_penerima: buyer?.no_hp || null,
-        alamat_pengiriman: buyer?.alamat || null, metode_pembayaran: pay || null,
-        ongkir: ship, diskon: disc,
+        user_id: user.id_user, subscription_id: null,
+        total_harga: total, status_order: 'menunggu_pembayaran',
       })
       .select().single();
     if (error || !ord) return { ok: false, msg: 'Gagal menyimpan pesanan ke database.' };
@@ -222,12 +220,12 @@ export function ShopProvider({ children }) {
   /* ----- langganan -> auto_subscriptions + subscription_details -----
      user_id & pet_id adalah FK NOT NULL: langganan hanya bisa dibuat
      bila user login dan punya hewan. */
-  async function addSubscription({ product, jumlah, frekuensi, nextDate }) {
+  async function addSubscription({ product, jumlah, frekuensi, nextDate, petId }) {
     if (!supabase) return { ok: false, msg: 'Database belum tersambung.' };
     if (!user) return { ok: false, msg: 'Login dulu untuk membuat langganan.' };
     if (!myPets.length) return { ok: false, msg: 'Tambahkan hewan dulu di halaman Akun untuk membuat langganan.' };
     const { data: sub, error } = await supabase.from('auto_subscriptions').insert({
-      user_id: user.id_user, pet_id: myPets[0].id_pet,
+      user_id: user.id_user, pet_id: Number(petId) || myPets[0].id_pet,
       status_langganan: 'aktif', frekuensi_pengiriman: frekuensi,
       next_delivery_date: nextDate,
     }).select().single();
@@ -274,6 +272,7 @@ export function ShopProvider({ children }) {
     if (!supabase) { toast('Database belum tersambung'); return null; }
     /* products.category_id & brand_id NOT NULL di Tabel.sql */
     if (!data.category_id || !data.brand_id) { toast('Kategori dan brand wajib dipilih'); return null; }
+    if (!data.sku || !String(data.sku).trim()) { toast('SKU wajib diisi (unik)'); return null; }
     const kat = categories.find((c) => c.id_category === Number(data.category_id));
     const brd = brands.find((b) => b.id_brand === Number(data.brand_id));
     const { data: prow, error } = await supabase.from('products').insert({
@@ -283,8 +282,10 @@ export function ShopProvider({ children }) {
     }).select().single();
     if (error || !prow) { toast('Gagal menyimpan produk ke database'); return null; }
     const { data: vrow, error: vErr } = await supabase.from('product_variants').insert({
-      product_id: prow.id_product, sku: data.sku || null,
-      nama_varian: data.nama_varian || 'Standard', harga: data.harga, stok: data.stok,
+      product_id: prow.id_product, sku: String(data.sku).trim(),
+      nama_varian: data.nama_varian || 'Standard', harga: data.harga, stok: data.stok,       
+      tanggal_kadaluarsa: data.tanggal_kadaluarsa || null,
+      berat_gram: data.berat_gram ?? null,
     }).select().single();
     if (vErr || !vrow) { toast('Produk tersimpan, tapi variannya gagal'); return null; }
     const mapped = mapProduct({

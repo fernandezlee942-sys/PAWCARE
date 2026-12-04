@@ -8,7 +8,8 @@ import { useBooking } from '../logic/booking.jsx'
 import { usePets } from '../logic/pets.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
-import { rp, JAM, JENIS_HEWAN, tanggalLokal } from '../logic/utils.js'
+import { rp, JAM, tanggalLokal, PET_KOSONG, petPayload } from '../logic/utils.js'
+import PetFields from './PetFields'
 
 // Form booking di halaman ini mengikuti tabel service_bookings:
 // user_id, pet_id, service_id, branch_id, booking_time, total_biaya.
@@ -36,8 +37,7 @@ function Layanan() {
     const hariIni = tanggalLokal();
 
     const [petSel, setPetSel] = useState('');
-    const [namaBaru, setNamaBaru] = useState('');
-    const [jenisBaru, setJenisBaru] = useState('');
+    const [petForm, setPetForm] = useState(PET_KOSONG);
     const [serviceId, setServiceId] = useState('');
     const [branchId, setBranchId] = useState('');
     const [tanggal, setTanggal] = useState('');
@@ -65,8 +65,8 @@ function Layanan() {
         }
         const er = {};
         if (petBaru) {
-            if (namaBaru.trim().length < 2) er.namaBaru = 'Isi nama hewan.';
-            if (!jenisBaru) er.jenisBaru = 'Pilih jenis hewan.';
+            if (petForm.nama_hewan.trim().length < 2) er.nama_hewan = 'Isi nama hewan.';
+            if (!petForm.jenis_hewan) er.jenis_hewan = 'Pilih jenis hewan.';
         } else if (!petSel) er.pet = 'Pilih hewan.';
         if (!service) er.layanan = 'Pilih paket grooming.';
         if (!branchId) er.cabang = 'Pilih cabang.';
@@ -79,18 +79,15 @@ function Layanan() {
 
         let petId = petSel;
         if (petBaru) {
-            const p = await pets.addPet({
-                user_id: auth.user.id_user, nama_hewan: namaBaru.trim(), jenis_hewan: jenisBaru,
-                ras: null, jenis_kelamin: null, tanggal_lahir: null, berat_kg: null, alergi: null, catatan_khusus: null,
-            });
+            const p = await pets.addPet(petPayload(auth.user.id_user, petForm));
             if (!p) return;
             petId = p.id_pet;
         }
-        const pet = pets.petById(petId) || { nama_hewan: namaBaru.trim() };
+        const pet = pets.petById(petId) || { nama_hewan: petForm.nama_hewan.trim() };
         const bk = await booking.addBooking({
             user_id: auth.user.id_user, pet_id: petId,
             service_id: service.id_service, branch_id: Number(branchId),
-            kennel_id: null, dokter_id: null,
+            kennel_id: null,
             booking_time: `${tanggal}T${jam}`,
             check_in_time: null, check_out_time: null,
             total_biaya: service.harga_layanan,
@@ -99,7 +96,7 @@ function Layanan() {
         setSukses(`Terima kasih, ${auth.user.nama_lengkap}! Booking ${service.nama_layanan} untuk ${pet.nama_hewan} ` +
             `pada ${tanggal} pukul ${jam} sudah kami catat. Kode booking: ${bk.booking_code}.`);
         toast('Booking grooming tersimpan');
-        setPetSel(''); setNamaBaru(''); setJenisBaru(''); setServiceId(''); setBranchId(''); setTanggal(''); setJam('');
+        setPetSel(''); setPetForm(PET_KOSONG); setServiceId(''); setBranchId(''); setTanggal(''); setJam('');
     }
 
     return (
@@ -179,21 +176,8 @@ function Layanan() {
                         </Field>
 
                         {petBaru && (
-                            <>
-                                <Field id="pn" label="Nama hewan" error={errors.namaBaru}>
-                                    <input type="text" id="pn" name="pn" className={INPUT} value={namaBaru}
-                                        aria-invalid={errors.namaBaru ? 'true' : undefined}
-                                        onChange={(e) => { setNamaBaru(e.target.value); clear('namaBaru'); }} />
-                                </Field>
-                                <Field id="pj" label="Jenis hewan" error={errors.jenisBaru}>
-                                    <select id="pj" name="pj" className={INPUT} value={jenisBaru}
-                                        aria-invalid={errors.jenisBaru ? 'true' : undefined}
-                                        onChange={(e) => { setJenisBaru(e.target.value); clear('jenisBaru'); }}>
-                                        <option value="">-- Pilih --</option>
-                                        {JENIS_HEWAN.map((j) => <option key={j} value={j}>{j}</option>)}
-                                    </select>
-                                </Field>
-                            </>
+                            <PetFields prefix="np" value={petForm} errors={errors}
+                                onChange={(v, k) => { setPetForm(v); if (k === 'nama_hewan' || k === 'jenis_hewan') clear(k); }} />
                         )}
 
                         <Field id="layanan-pilihan" label="Paket" error={errors.layanan}>

@@ -260,6 +260,7 @@ function FormProduk() {
     const [f, setF] = useState({
         nama_produk: '', category_id: '', brand_id: '', deskripsi: '', aturan_dosis_pakai: '',
         nama_varian: 'Standard', sku: '', harga: '', stok: '',
+        tanggal_kadaluarsa: '', berat_gram: ''
     });
     const [err, setErr] = useState('');
     const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErr(''); };
@@ -267,6 +268,8 @@ function FormProduk() {
         e.preventDefault();
         if (f.nama_produk.trim().length < 3) return setErr('Nama produk minimal 3 karakter.');
         if (!f.category_id || !f.brand_id) return setErr('Kategori dan brand wajib dipilih (di database kolomnya NOT NULL).');
+        if (f.sku.trim().length < 3) return setErr('SKU wajib diisi (unik, di database kolomnya NOT NULL).');
+        if (shop.PRODUCTS.some((p) => (p.variant.sku || '').toLowerCase() === f.sku.trim().toLowerCase())) return setErr('SKU itu sudah dipakai produk lain.');
         if (!(Number(f.harga) > 0)) return setErr('Harga varian harus lebih dari 0.');
         const r = await shop.addProduct({
             nama_produk: f.nama_produk.trim(),
@@ -303,11 +306,15 @@ function FormProduk() {
                 <Field label="Aturan pakai / dosis"><input className={INPUT} value={f.aturan_dosis_pakai} onChange={set('aturan_dosis_pakai')} placeholder="2x sehari (boleh kosong)" /></Field>
                 <div className="grid grid-cols-2 gap-4">
                     <Field label="Nama varian"><input className={INPUT} value={f.nama_varian} onChange={set('nama_varian')} placeholder="400 gram" /></Field>
-                    <Field label="SKU"><input className={INPUT} value={f.sku} onChange={set('sku')} placeholder="RC-KIT-400" /></Field>
+                    <Field label="SKU *"><input className={INPUT} value={f.sku} onChange={set('sku')} placeholder="RC-KIT-400" /></Field>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <Field label="Harga varian (Rp) *"><input className={INPUT} type="number" min="0" value={f.harga} onChange={set('harga')} placeholder="85000" /></Field>
                     <Field label="Stok awal"><input className={INPUT} type="number" min="0" value={f.stok} onChange={set('stok')} placeholder="20" /></Field>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <Field label="Tanggal kadaluarsa"><input className={INPUT} type="date" value={f.tanggal_kadaluarsa} onChange={set('tanggal_kadaluarsa')} /></Field>
+                    <Field label="Berat (gram)"><input className={INPUT} type="number" min="0" value={f.berat_gram} onChange={set('berat_gram')} placeholder="400" /></Field>
                 </div>
                 <button type="submit" className="btn-primary px-5 py-2.5 rounded-full font-bold">+ Tambah produk</button>
             </form>
@@ -316,6 +323,73 @@ function FormProduk() {
                     <Baris key={p.id} judul={p.nama_produk}
                         meta={[p.nama_kategori, p.nama_brand, rp(p.price), `stok ${shop.stockOf(p.id)}`].filter(Boolean).join(' · ')}
                         onDelete={() => shop.deleteProduct(p.id)} />
+                ))}
+            </Daftar>
+        </>
+    );
+}
+
+function FormRekamMedis() {
+    const booking = useBooking();
+    const pets = usePets();
+    const toast = useToast();
+    const kosong = { pet_id: '', booking_id: '', dokter_id: '', diagnosis: '', resep_obat: '', tindakan: '', record_date: '' };
+    const [f, setF] = useState(kosong);
+    const [err, setErr] = useState('');
+    const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErr(''); };
+    const bookingHewan = booking.bookings.filter((b) => String(b.pet_id) === String(f.pet_id));
+    async function submit(e) {
+        e.preventDefault();
+        if (!f.pet_id) return setErr('Pilih hewan dulu.');
+        if (!f.dokter_id) return setErr('Pilih dokter (wajib di database).');
+        const r = await booking.addMedrec({
+            pet_id: Number(f.pet_id), booking_id: f.booking_id ? Number(f.booking_id) : null,
+            dokter_id: Number(f.dokter_id), diagnosis: f.diagnosis.trim(),
+            resep_obat: f.resep_obat.trim(), tindakan: f.tindakan.trim(), record_date: f.record_date,
+        });
+        if (!r) return;
+        setF(kosong);
+        toast('Rekam medis ditambahkan');
+    }
+    const daftar = [...booking.medrecs].reverse();
+    return (
+        <>
+            <form className="card p-5 sm:p-6 grid gap-4" onSubmit={submit} noValidate>
+                {err && <p className="error-text">{err}</p>}
+                <Field label="Hewan *">
+                    <select className={INPUT} value={f.pet_id} onChange={(e) => { setF({ ...f, pet_id: e.target.value, booking_id: '' }); setErr(''); }}>
+                        <option value="">— Pilih hewan —</option>
+                        {pets.pets.map((p) => <option key={p.id_pet} value={p.id_pet}>{p.nama_hewan} ({p.jenis_hewan}) · pemilik #{p.user_id}</option>)}
+                    </select>
+                </Field>
+                <div className="grid grid-cols-2 gap-4">
+                    <Field label="Dokter *">
+                        <select className={INPUT} value={f.dokter_id} onChange={set('dokter_id')}>
+                            <option value="">— Pilih dokter —</option>
+                            {booking.VETS.map((d) => <option key={d.id_dokter} value={d.id_dokter}>{d.nama_dokter}</option>)}
+                        </select>
+                    </Field>
+                    <Field label="Booking terkait">
+                        <select className={INPUT} value={f.booking_id} onChange={set('booking_id')} disabled={!f.pet_id}>
+                            <option value="">— Tanpa booking —</option>
+                            {bookingHewan.map((b) => <option key={b.id_booking} value={b.id_booking}>{b.booking_code}</option>)}
+                        </select>
+                    </Field>
+                </div>
+                <Field label="Diagnosis"><input className={INPUT} value={f.diagnosis} onChange={set('diagnosis')} placeholder="Kondisi sehat" /></Field>
+                <div className="grid grid-cols-2 gap-4">
+                    <Field label="Resep obat"><input className={INPUT} value={f.resep_obat} onChange={set('resep_obat')} placeholder="Vitamin bulu" /></Field>
+                    <Field label="Tindakan"><input className={INPUT} value={f.tindakan} onChange={set('tindakan')} placeholder="Pemeriksaan umum" /></Field>
+                </div>
+                <Field label="Tanggal & jam pemeriksaan (kosong = sekarang)"><input className={INPUT} type="datetime-local" value={f.record_date} onChange={set('record_date')} /></Field>
+                <button type="submit" className="btn-primary px-5 py-2.5 rounded-full font-bold">+ Tambah rekam medis</button>
+            </form>
+            <Daftar kosong={daftar.length === 0}>
+                {daftar.map((m) => (
+                    <Baris key={m.id_medical_record}
+                        judul={`${pets.petById(m.pet_id)?.nama_hewan || 'Hewan #' + m.pet_id} — ${m.diagnosis || 'menunggu pemeriksaan'}`}
+                        meta={[booking.vetById(m.dokter_id)?.nama_dokter, m.tindakan, m.record_date].filter(Boolean).join(' · ')}
+                        onDelete={() => booking.deleteMedrec(m.id_medical_record)} />
                 ))}
             </Daftar>
         </>
@@ -413,7 +487,7 @@ function Admin() {
                 <h2 className="font-display text-2xl font-bold mt-10">Kelola data master</h2>
                 <p className="mt-1 text-muted">Data yang ditambah di sini langsung muncul sebagai pilihan di form booking dan katalog toko.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                    {[['adm-dokter', 'Dokter'], ['adm-layanan', 'Layanan'], ['adm-cabang', 'Cabang'], ['adm-kennel', 'Kennel'], ['adm-produk', 'Produk'], ['adm-katbrand', 'Kategori & Brand']].map(([id, label]) => (
+                    {[['adm-dokter', 'Dokter'], ['adm-layanan', 'Layanan'], ['adm-cabang', 'Cabang'], ['adm-kennel', 'Kennel'], ['adm-produk', 'Produk'], ['adm-katbrand', 'Kategori & Brand'], ['adm-medrec', 'Rekam medis']].map(([id, label]) => (
                         <button key={id} type="button" className="btn-ghost px-4 py-2 rounded-full font-bold text-sm" onClick={() => lompat(id)}>{label}</button>
                     ))}
                 </div>
@@ -440,6 +514,10 @@ function Admin() {
 
                 <Seksi id="adm-katbrand" judul="Kategori & brand" sub="Pilihan untuk form produk di atas. Kategori/brand yang masih dipakai produk tidak bisa dihapus dari database.">
                     <FormKategoriBrand />
+                </Seksi>
+
+                <Seksi id="adm-medrec" judul="Rekam medis (pet_medical_records)" sub="Diisi dokter/admin setelah pemeriksaan.">
+                    <FormRekamMedis />
                 </Seksi>
 
                 <h2 className="font-display text-2xl font-bold mt-12">Semua booking (service_bookings)</h2>
