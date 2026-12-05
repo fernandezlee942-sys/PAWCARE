@@ -1,3 +1,0 @@
-Nanti item kek link style sheet dan icon di web yg dri head index html ubah jdi kek sesuai di sananya
-
-npm list --depth=0
