@@ -6,7 +6,7 @@ import BannerBottom from './BannerBottom';
 import BannerTop from './BannerTop';
 import RegisterAcc from './Form/RegisterForm.jsx';
 import AvatarCropForm from './Form/AvatarCropForm.jsx';
-import { openDialog } from '../logic/utils.js';
+import { openDialog, labelStatus, labelPeran } from '../logic/utils.js';
 import Login from './Form/LoginForm.jsx';
 import Pets from './Pets.jsx';
 import LoadingCat from './LoadingCat.jsx';
@@ -14,8 +14,6 @@ import { useAuth } from '../logic/auth.jsx';
 import { useShop } from '../logic/shop.jsx';
 import { usePets } from '../logic/pets.jsx';
 import { useToast } from '../logic/toast.jsx';
-
-const ROLE_LABEL = { admin: 'Admin', customer: 'Customer / Pemilik Hewan', staff_groomer: 'Staff Groomer' };
 
 function Account() {
   const { user } = useAuth();
@@ -86,7 +84,7 @@ function Profil() {
             ? <img src={u.avatar_url} alt={'Foto profil ' + u.nama_lengkap} className="w-20 h-20 rounded-full object-cover border-[1.5px] border-line" onError={() => setUrlGagal(u.avatar_url)} />
             : <div className="w-20 h-20 rounded-full bg-brand text-on-brand flex items-center justify-center font-display text-2xl font-bold" aria-hidden="true">{inisial}</div>}
           <div className="min-w-0">
-            <span className="tag">{ROLE_LABEL[u.user_privilege] || u.user_privilege}</span>
+            <span className="tag">{labelPeran(u.user_privilege)}</span>
             <h2 className="font-display text-2xl sm:text-3xl font-bold mt-2">{u.nama_lengkap}</h2>
             <p className="mt-1 text-muted">{u.email}{u.no_hp ? ' · ' + u.no_hp : ''}</p>
             {u.alamat && <p className="text-muted">{u.alamat}</p>}
@@ -125,7 +123,7 @@ function Profil() {
               const p = d ? shop.prodByVariant(d.variant_id) : null;
               return (
                 <article key={s.id_subscription} className="card p-5">
-                  <span className="tag">{s.status_langganan}</span>
+                  <span className="tag">{labelStatus(s.status_langganan)}</span>
                   <h4 className="mt-2 font-display text-xl font-semibold">{p?.nama_produk || 'Produk'}</h4>
                   <p className="mt-1 text-sm text-muted">{s.frekuensi_pengiriman} · {d?.jumlah || 1} item<br />Kirim berikutnya: {s.next_delivery_date}</p>
                 </article>

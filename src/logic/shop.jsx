@@ -325,16 +325,25 @@ export function ShopProvider({ children }) {
 
   /* panel admin: data master katalog */
 
-  /* Kategori baru WAJIB punya gambar default: admin memilih file
-      gambar saat membuat kategori. Urutannya: buat baris kategori,
-      unggah gambar ke bucket "produk" (path kategori/<id>.jpg),
-      lalu catat path itu ke categories.gambar_default. Produk tanpa
-      foto sendiri memakai gambar ini (lihat mapProduct di utils). */
-  async function addCategory(nama_kategori, file) {
+  /* Kategori baru harus punya gambar default ATAU emoji, salah
+      satu saja cukup. Bila admin memilih file gambar, urutannya:
+      buat baris kategori, unggah gambar ke bucket "produk" (path
+      kategori/<id>.jpg), lalu catat path itu ke
+      categories.gambar_default. Bila admin hanya mengisi emoji,
+      kategori disimpan dengan emoji itu dan gambar_default tetap
+      kosong. Produk tanpa foto sendiri memakai gambar atau emoji
+      kategorinya (lihat mapProduct di utils). */
+  async function addCategory(nama_kategori, file, emoji) {
     if (!supabase) { toast('Database belum tersambung.'); return null; }
-    if (!file) { toast('Pilih gambar default terlebih dahulu untuk kategori baru.'); return null; }
-    const { data: row, error } = await supabase.from('categories').insert({ nama_kategori }).select().single();
+    const emojiIsi = (emoji || '').trim();
+    if (!file && !emojiIsi) { toast('Kategori baru harus punya gambar default atau emoji. Isi salah satu terlebih dahulu.'); return null; }
+    const { data: row, error } = await supabase.from('categories')
+      .insert({ nama_kategori, ...(emojiIsi ? { emoji: emojiIsi } : {}) }).select().single();
     if (error || !row) { toast('Kategori gagal disimpan ke database. Silakan coba lagi.'); return null; }
+    if (!file) {
+      setCategories((prev) => [...prev, row]);
+      return row;
+    }
     const path = `kategori/${row.id_category}.jpg`;
     const { error: upErr } = await supabase.storage.from('produk')
       .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
@@ -398,6 +407,22 @@ export function ShopProvider({ children }) {
       product_variants: [vrow],
     });
     mapped.imgStorage = storageImg(mapped.id_product);
+
+    /* Foto produk sifatnya opsional. Bila admin memilih file foto,
+        file itu diunggah ke bucket "produk" dengan nama
+        <id_product>.jpg, mengikuti cara foto produk memang disimpan
+        selama ini, jadi ProdImg langsung menemukannya tanpa
+        perubahan di sisi tampilan. Bila unggahannya gagal, produk
+        tetap tersimpan dan kegagalannya disampaikan apa adanya. */
+    if (data.foto) {
+      const { error: upErr } = await supabase.storage.from('produk')
+        .upload(`${prow.id_product}.jpg`, data.foto, { upsert: true, contentType: data.foto.type || 'image/jpeg' });
+      if (upErr) {
+        setProducts((prev) => [...prev, mapped]);
+        toast('Produk berhasil disimpan, tetapi foto produk gagal diunggah. Hapus produk ini lalu coba lagi.');
+        return null;
+      }
+    }
     setProducts((prev) => [...prev, mapped]);
     return mapped;
   }

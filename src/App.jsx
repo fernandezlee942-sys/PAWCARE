@@ -16,6 +16,7 @@ import Staff from './components/Staff';
 import PanelVet from './components/PanelVet';
 import Forbidden from './components/403';
 import NotFound from './components/404';
+import PopupAwal from './components/PopupAwal';
 import { webImg } from './supabase.js';
 
 /* Gulir ke elemen tujuan saat URL memakai hash (mis. /#produk, /vet#booking),
@@ -46,6 +47,7 @@ function App() {
 
   return (
     <ToastProvider>
+      <PopupAwal />
       <AuthProvider>
         <PetsProvider>
           <ShopProvider>

@@ -8,7 +8,7 @@ import { useShop } from '../logic/shop.jsx'
 import { useBooking } from '../logic/booking.jsx'
 import { usePets } from '../logic/pets.jsx'
 import { useAuth } from '../logic/auth.jsx'
-import { rp } from '../logic/utils.js'
+import { rp, labelStatus } from '../logic/utils.js'
 import { Seksi } from './Form/AdminShared.jsx'
 import FormDokter from './Form/AdminDokterForm.jsx'
 import FormLayanan from './Form/AdminLayananForm.jsx'
@@ -125,7 +125,7 @@ function Admin() {
                   <td className="p-3">{new Date(o.tanggal_order).toLocaleString('id-ID')}</td>
                   <td className="p-3">{o.details.map((d) => `${d.nama_produk} ×${d.jumlah}`).join(', ')}</td>
                   <td className="p-3">{rp(o.total_harga)}</td>
-                  <td className="p-3"><span className="tag">{o.status_order}</span></td>
+                  <td className="p-3"><span className="tag">{labelStatus(o.status_order)}</span></td>
                 </tr>
               ))}
               {shop.orders.length === 0 && (

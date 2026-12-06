@@ -3,10 +3,48 @@
     helper <dialog>, dan mapper yang mengubah baris Supabase menjadi
     bentuk yang dipakai komponen. Tidak ada data dummy di sini.
     semua data asli datang dari Supabase lewat modul logic lain. */
-import { prodImg } from '../supabase.js';
+import { prodImg, katImg } from '../supabase.js';
 
 export const rp = (n) => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
 export const JENIS_HEWAN = ['Kucing', 'Anjing', 'Kelinci', 'Burung'];
+
+/* Label tampilan untuk nilai status mentah dari database. Nilai
+    yang tersimpan di database (misalnya "menunggu_konfirmasi")
+    tidak pernah ditampilkan apa adanya ke pengguna; semua tempat
+    yang menampilkan status memakai peta ini lewat labelStatus().
+    Logika program tetap memakai nilai mentahnya, hanya teks yang
+    tampil yang berubah. Nilai yang tidak dikenal ditampilkan apa
+    adanya supaya data baru tetap terbaca. */
+export const STATUS_LABEL = {
+  menunggu_konfirmasi: 'Menunggu Konfirmasi',
+  diterima: 'Diterima',
+  sedang_digrooming: 'Sedang Digrooming',
+  menginap: 'Menginap',
+  menunggu_pembayaran: 'Menunggu Pembayaran',
+  diproses: 'Diproses',
+  dikirim: 'Dikirim',
+  selesai: 'Selesai',
+  dibatalkan: 'Dibatalkan',
+  dibatalakan: 'Dibatalkan',
+  aktif: 'Aktif',
+  dijeda: 'Dijeda',
+  nonaktif: 'Nonaktif',
+  tersedia: 'Tersedia',
+  terisi: 'Terisi',
+  perawatan: 'Perawatan',
+};
+export const labelStatus = (v) => STATUS_LABEL[v] || v;
+
+/* Label tampilan untuk peran pengguna (kolom user_privilege).
+    Sama seperti status: nilai mentahnya hanya untuk logika,
+    teks yang tampil memakai peta ini lewat labelPeran(). */
+export const ROLE_LABEL = {
+  admin: 'Admin',
+  customer: 'Pelanggan',
+  staff_groomer: 'Staff Groomer',
+  vet: 'Dokter Hewan',
+};
+export const labelPeran = (v) => ROLE_LABEL[v] || v;
 
 export function tanggalLokal(d = new Date()) {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
@@ -39,10 +77,14 @@ export function closeDialog(dlg) {
 }
 
 /* gambar default kategori datang dari DATABASE: kolom
-    categories.gambar_default berisi path di bucket "produk"
+    categories.gambar_default berisi nama file gambarnya
     (diisi admin saat membuat kategori, atau oleh file SQL
     03-isi-dummy.sql untuk kategori bawaan). Tidak ada peta
-    nama-file gambar yang ditulis di kode. Emoji cadangan kategori
+    nama-file gambar yang ditulis di kode. Nama file itu dicari
+    dulu di bundel gambar kategori aplikasi (src/kategori lewat
+    katImg); kalau tidak ada di bundel, alamatnya disusun dari
+    bucket "produk" lewat prodImg, seperti kategori buatan admin
+    yang fotonya diunggah ke Storage. Emoji cadangan kategori
     juga datang dari database, dari kolom categories.emoji.
     Kategori tanpa emoji jatuh ke emoji hewan umum di mapProduct. */
 export function mapProduct(row) {
@@ -59,7 +101,7 @@ export function mapProduct(row) {
   if (/makanan|snack/.test(kat.toLowerCase())) cats.push('Food');
   if (/obat|vitamin|suplemen/.test(kat.toLowerCase())) cats.push('Obat');
   if (/aksesoris|mainan|kandang|peralatan/.test(kat.toLowerCase())) cats.push('Accessories');
-  const img = row.categories?.gambar_default ? prodImg(row.categories.gambar_default) : '';
+  const img = row.categories?.gambar_default ? (katImg(row.categories.gambar_default) || prodImg(row.categories.gambar_default)) : '';
   return {
     id: row.id_product,
     id_product: row.id_product,

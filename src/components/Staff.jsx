@@ -9,7 +9,7 @@ import { useBooking } from '../logic/booking.jsx'
 import { usePets } from '../logic/pets.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
-import { tanggalLokal } from '../logic/utils.js'
+import { tanggalLokal, labelStatus } from '../logic/utils.js'
 
 /* Panel staff: halaman terbatas peran:
   belum login -> diarahkan ke /account; login tapi bukan staff_groomer
@@ -114,7 +114,7 @@ function Staff() {
     const langkah = LANGKAH[b.status_booking];
     if (!langkah) return;
     if (await booking.setBookingStatus(b.id_booking, langkah[1])) {
-      toast(`Status booking ${b.booking_code} berhasil diubah menjadi ${langkah[1]}.`);
+      toast(`Status booking ${b.booking_code} berhasil diubah menjadi ${labelStatus(langkah[1])}.`);
     }
   }
   /* Langkah berikutnya untuk booking pet hotel. */
@@ -125,7 +125,7 @@ function Staff() {
     const langkah = langkahHotel(b);
     if (!langkah) return;
     if (await booking.setBookingStatus(b.id_booking, langkah[1])) {
-      toast(`Status booking ${b.booking_code} berhasil diubah menjadi ${langkah[1]}.`);
+      toast(`Status booking ${b.booking_code} berhasil diubah menjadi ${labelStatus(langkah[1])}.`);
     }
   }
 
@@ -141,7 +141,7 @@ function Staff() {
       <div key={b.id_booking} className="card p-5">
         <div className="flex flex-wrap items-center gap-2 justify-between">
           <p className="font-display text-lg font-bold">{b.booking_code}</p>
-          <span className="tag">{b.status_booking}</span>
+          <span className="tag">{labelStatus(b.status_booking)}</span>
         </div>
         <p className="mt-2 font-semibold">{pet?.nama_hewan || 'Hewan'} <span className="text-muted font-normal">({pet?.jenis_hewan || '-'})</span></p>
         <div className="mt-1 text-sm text-muted">
@@ -179,7 +179,7 @@ function Staff() {
       <div key={b.id_booking} className="card p-5">
         <div className="flex flex-wrap items-center gap-2 justify-between">
           <p className="font-display text-lg font-bold">{b.booking_code}</p>
-          <span className="tag">{b.status_booking}</span>
+          <span className="tag">{labelStatus(b.status_booking)}</span>
         </div>
         <p className="mt-2 font-semibold">{pet?.nama_hewan || 'Hewan'} <span className="text-muted font-normal">({pet?.jenis_hewan || '-'})</span></p>
         <div className="mt-1 text-sm text-muted">
@@ -208,7 +208,7 @@ function Staff() {
       <div key={b.id_booking} className="card p-5">
         <div className="flex flex-wrap items-center gap-2 justify-between">
           <p className="font-display text-lg font-bold">{kandang?.nama_kandang || 'Kennel'} <span className="text-muted font-normal text-sm">· {cabang?.nama_cabang || b.branch_id}</span></p>
-          <span className="tag">{b.status_booking}</span>
+          <span className="tag">{labelStatus(b.status_booking)}</span>
         </div>
         <p className="mt-2 font-semibold">{pet?.nama_hewan || 'Hewan'} <span className="text-muted font-normal">({pet?.jenis_hewan || '-'})</span></p>
         <div className="mt-1 text-sm text-muted">

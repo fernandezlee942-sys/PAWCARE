@@ -9,17 +9,18 @@ function FormKategoriBrand() {
   const toast = useToast();
   const [kat, setKat] = useState('');
   const [katFile, setKatFile] = useState(null);
+  const [katEmoji, setKatEmoji] = useState('');
   const [katErr, setKatErr] = useState('');
   const katFileRef = useRef(null);
   const [brd, setBrd] = useState('');
   async function tambahKat(e) {
     e.preventDefault();
     if (kat.trim().length < 2) return;
-    if (!katFile) { setKatErr('Gambar default wajib dipilih. Kategori baru harus punya gambar untuk item yang belum ada fotonya.'); return; }
+    if (!katFile && !katEmoji.trim()) { setKatErr('Kategori baru harus punya gambar default atau emoji. Pilih gambar atau isi emoji terlebih dahulu.'); return; }
     setKatErr('');
-    const r = await shop.addCategory(kat.trim(), katFile);
+    const r = await shop.addCategory(kat.trim(), katFile, katEmoji.trim());
     if (r) {
-      setKat(''); setKatFile(null);
+      setKat(''); setKatFile(null); setKatEmoji('');
       if (katFileRef.current) katFileRef.current.value = '';
       toast('Kategori berhasil ditambahkan.');
     }
@@ -47,9 +48,14 @@ function FormKategoriBrand() {
               <button type="submit" className="btn-primary px-4 py-2.5 rounded-full font-bold shrink-0">+ Kategori</button>
             </div>
             <label className="mt-2 block text-sm">
-              Gambar default kategori (wajib)
+              Gambar default kategori (opsional bila emoji diisi)
               <input ref={katFileRef} type="file" accept="image/*" className="mt-1 block w-full text-sm"
                 onChange={(e) => { setKatFile(e.target.files?.[0] || null); setKatErr(''); }} />
+            </label>
+            <label className="mt-2 block text-sm">
+              Emoji kategori (opsional bila gambar dipilih)
+              <input className={`${INPUT} mt-1`} value={katEmoji} placeholder="🐾"
+                onChange={(e) => { setKatEmoji(e.target.value); setKatErr(''); }} />
             </label>
             {katErr && <p className="error-text">{katErr}</p>}
           </form>

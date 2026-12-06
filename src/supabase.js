@@ -29,5 +29,15 @@ const gambarWebBundel = import.meta.glob('./web/*', { eager: true, query: '?url'
 export const webImg = (name) => gambarWebBundel[`./web/${name}`] || '';
 export const prodImg = (name) => (supabase ? supabase.storage.from('produk').getPublicUrl(name).data.publicUrl : '');
 
+/* Gambar default kategori yang terbundel di dalam aplikasi
+    (folder src/kategori). Nama file dari categories.gambar_default
+    dicari dulu di bundel ini; kategori bawaan memakai file bundel
+    supaya gambarnya ikut terbit bersama aplikasi tanpa unggahan
+    Storage. Nama yang tidak ada di bundel (misalnya kategori baru
+    buatan admin) dikembalikan kosong, dan mapProduct melanjutkan
+    ke alamat bucket "produk" lewat prodImg seperti sebelumnya. */
+const gambarKategoriBundel = import.meta.glob('./kategori/*', { eager: true, query: '?url', import: 'default' });
+export const katImg = (name) => gambarKategoriBundel[`./kategori/${name}`] || '';
+
 export const DB_NOT_READY_MSG =
   'Database belum tersambung. Isi file .env (VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY), lalu restart npm run dev.';

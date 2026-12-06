@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useShop } from '../../logic/shop.jsx'
 import { useToast } from '../../logic/toast.jsx'
 import { rp } from '../../logic/utils.js'
@@ -13,6 +13,8 @@ function FormProduk() {
     nama_varian: 'Standard', sku: '', harga: '', stok: '',
   });
   const [err, setErr] = useState('');
+  const [foto, setFoto] = useState(null);
+  const fotoRef = useRef(null);
   const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErr(''); };
   async function submit(e) {
     e.preventDefault();
@@ -26,9 +28,12 @@ function FormProduk() {
       deskripsi: f.deskripsi, aturan_dosis_pakai: f.aturan_dosis_pakai,
       nama_varian: f.nama_varian, sku: f.sku,
       harga: Number(f.harga), stok: Number(f.stok) || 0,
+      foto,
     });
     if (!r) return;
     setF({ nama_produk: '', category_id: '', brand_id: '', deskripsi: '', aturan_dosis_pakai: '', nama_varian: 'Standard', sku: '', harga: '', stok: '' });
+    setFoto(null);
+    if (fotoRef.current) fotoRef.current.value = '';
     toast('Produk berhasil ditambahkan ke katalog.');
   }
   return (
@@ -60,6 +65,10 @@ function FormProduk() {
           <Field label="Harga varian (Rp) *"><input className={INPUT} type="number" min="0" value={f.harga} onChange={set('harga')} placeholder="85000" /></Field>
           <Field label="Stok awal"><input className={INPUT} type="number" min="0" value={f.stok} onChange={set('stok')} placeholder="20" /></Field>
         </div>
+        <Field label="Foto produk (opsional)">
+          <input ref={fotoRef} type="file" accept="image/*" className="block w-full text-sm"
+            onChange={(e) => { setFoto(e.target.files?.[0] || null); setErr(''); }} />
+        </Field>
         <button type="submit" className="btn-primary px-5 py-2.5 rounded-full font-bold">+ Tambah produk</button>
       </form>
       <Daftar kosong={shop.PRODUCTS.length === 0}>

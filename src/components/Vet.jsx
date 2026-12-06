@@ -8,7 +8,7 @@ import { useShop } from '../logic/shop.jsx'
 import { useBooking } from '../logic/booking.jsx'
 import { usePets } from '../logic/pets.jsx'
 import { useAuth } from '../logic/auth.jsx'
-import { rp } from '../logic/utils.js'
+import { rp, labelStatus } from '../logic/utils.js'
 import BookingKlinikForm, { K } from './Form/BookingKlinikForm.jsx'
 import UlasanKlinikForm from './Form/UlasanKlinikForm.jsx'
 
@@ -185,7 +185,7 @@ function RiwayatView() {
       <div className={K.grid}>
         {mine.length ? mine.map((b) => (
           <article key={b.id_booking} className={K.panel}>
-            <span className="tag">{b.status_booking}</span>
+            <span className="tag">{labelStatus(b.status_booking)}</span>
             <h3 className="mt-3 font-display text-xl font-semibold">{b.booking_code}</h3>
             <p className="mt-1 text-sm text-muted">{booking.serviceById(b.service_id)?.nama_layanan || 'Layanan'}<br />{String(b.booking_time).replace('T', ' ')}</p>
             <p className="mt-3 font-display text-2xl font-bold text-brand-strong">{rp(b.total_biaya)}</p>

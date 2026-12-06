@@ -9,18 +9,20 @@ import ProdImg from './ProdImg'
 import { useShop } from '../logic/shop.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
-import { rp, openDialog, closeDialog } from '../logic/utils.js'
+import { rp, openDialog, closeDialog, labelStatus } from '../logic/utils.js'
 import CheckoutForm from './Form/CheckoutForm.jsx'
 
 /* Port penuh ScriptTroli.js ke React.
   Checkout menulis orders + order_details (status_order enum Tabel.sql):
   menunggu_pembayaran -> diproses / dibatalkan. */
-const STATUS = {
-  menunggu_pembayaran: { label: 'Menunggu pembayaran', cls: 'pending' },
-  diproses: { label: 'Diproses', cls: 'pending' },
-  dikirim: { label: 'Dikirim', cls: 'success' },
-  selesai: { label: 'Berhasil', cls: 'success' },
-  dibatalkan: { label: 'Dibatalkan', cls: 'canceled' },
+/* kelas warna label status pesanan; teks labelnya diambil dari
+  peta label bersama di logic/utils.js lewat labelStatus() */
+const STATUS_CLS = {
+  menunggu_pembayaran: 'pending',
+  diproses: 'pending',
+  dikirim: 'success',
+  selesai: 'success',
+  dibatalkan: 'canceled',
 };
 const REC_CATS = ['All', 'Cat', 'Dog', 'Food', 'Accessories'];
 
@@ -289,7 +291,7 @@ function Troli() {
           <section id="tab-log" className="mt-6">
             <div id="logList" className="flex flex-col gap-4">
               {shop.orders.map((t) => {
-                const st = STATUS[t.status_order] || STATUS.menunggu_pembayaran;
+                const stCls = STATUS_CLS[t.status_order] || 'pending';
                 const d = new Date(t.tanggal_order).toLocaleString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 return (
                   <article key={t.id_order} className="card trx" data-id={t.id_order}>
@@ -298,7 +300,7 @@ function Troli() {
                         <div className="trx-id">{t.id_order}</div>
                         <div className="trx-date">{d}</div>
                       </div>
-                      <span className={`status ${st.cls}`}>{st.label}</span>
+                      <span className={`status ${stCls}`}>{labelStatus(t.status_order)}</span>
                     </div>
                     <ul className="trx-items">
                       {t.details.map((i, ix) => (

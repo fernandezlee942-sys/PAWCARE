@@ -5,7 +5,7 @@ import { useShop } from '../logic/shop.jsx';
 import { useBooking } from '../logic/booking.jsx';
 import { usePets } from '../logic/pets.jsx';
 import { useAuth } from '../logic/auth.jsx';
-import { rp, tanggalLokal } from '../logic/utils.js';
+import { rp, tanggalLokal, labelStatus, labelPeran } from '../logic/utils.js';
 
 /* DASHBOARD ADMIN: tab pertama Panel Admin.
   Angka agregat (total, SUM pendapatan, hitungan GROUP BY) dihitung
@@ -20,14 +20,15 @@ import { rp, tanggalLokal } from '../logic/utils.js';
   (aturan yang sama dengan view dashboard_overview) */
 const BATAS_STOK_MENIPIS = 5;
 
-/* label + urutan tetap untuk rincian status booking */
+/* urutan tetap untuk rincian status booking; labelnya diambil
+  dari peta label bersama di logic/utils.js */
 const STATUS_BOOKING = [
-  ['menunggu_konfirmasi', 'Menunggu Konfirmasi'],
-  ['diterima', 'Diterima'],
-  ['sedang_digrooming', 'Sedang Digrooming'],
-  ['menginap', 'Menginap (Pet Hotel)'],
-  ['selesai', 'Selesai'],
-];
+  'menunggu_konfirmasi',
+  'diterima',
+  'sedang_digrooming',
+  'menginap',
+  'selesai',
+].map((status) => [status, labelStatus(status)]);
 const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 /* cari nilai kolom "jumlah" pada baris hasil GROUP BY sebuah view */
@@ -250,7 +251,7 @@ function AdminDashboard() {
               <li key={o.id_order} className="py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold">#{o.id_order}</span>
-                  <span className="tag">{o.status_order}</span>
+                  <span className="tag">{labelStatus(o.status_order)}</span>
                 </div>
                 <p className="text-sm text-muted mt-0.5">
                   {o.buyer?.nama_lengkap || auth.userById(o.user_id)?.nama_lengkap || 'Pembeli'} · {rp(o.total_harga)}
@@ -269,7 +270,7 @@ function AdminDashboard() {
               <li key={b.id_booking} className="py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold">{b.booking_code}</span>
-                  <span className="tag">{b.status_booking}</span>
+                  <span className="tag">{labelStatus(b.status_booking)}</span>
                 </div>
                 <p className="text-sm text-muted mt-0.5">
                   {pets.petById(b.pet_id)?.nama_hewan || 'Hewan'} · {booking.serviceById(b.service_id)?.nama_layanan || 'Layanan'}
@@ -288,7 +289,7 @@ function AdminDashboard() {
               <li key={u.id_user} className="py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold truncate">{u.nama_lengkap}</span>
-                  <span className="tag">{u.user_privilege}</span>
+                  <span className="tag">{labelPeran(u.user_privilege)}</span>
                 </div>
                 <p className="text-sm text-muted mt-0.5 truncate">{u.email}</p>
                 <p className="text-xs text-muted">

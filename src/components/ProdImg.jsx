@@ -4,7 +4,8 @@ import { webImg } from '../supabase.js';
 /* Gambar produk dengan fallback berjenjang:
   1) gambar dari Supabase Storage (bucket "produk", file <id>.jpg),
   2) gambar default kategori dari database (categories.gambar_default,
-    path di bucket "produk", diisi admin saat membuat kategori),
+    nama filenya dicari dulu di bundel src/kategori, lalu di bucket
+    "produk", diisi admin saat membuat kategori),
   3) emoji kalau keduanya tidak ada / gagal dimuat.
   Selagi gambar asli dimuat, bingkai diisi placeholder (bucket "web",
   file placeholder.jpg) supaya tidak tampak kosong; gambar asli lalu

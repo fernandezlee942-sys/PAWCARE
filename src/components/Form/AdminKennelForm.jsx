@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useBooking } from '../../logic/booking.jsx'
 import { useToast } from '../../logic/toast.jsx'
 import { INPUT, TIPE_KANDANG, STATUS_KANDANG, Field, Daftar, Baris } from './AdminShared.jsx'
+import { labelStatus } from '../../logic/utils.js'
 
 /* form kennel (kennels) */
 function FormKennel() {
@@ -42,7 +43,7 @@ function FormKennel() {
         </div>
         <Field label="Status kandang">
           <select className={INPUT} value={f.status} onChange={set('status')}>
-            {STATUS_KANDANG.map((s) => <option key={s} value={s}>{s}</option>)}
+            {STATUS_KANDANG.map((s) => <option key={s} value={s}>{labelStatus(s)}</option>)}
           </select>
         </Field>
         <button type="submit" className="btn-primary px-5 py-2.5 rounded-full font-bold">+ Tambah kennel</button>
@@ -50,7 +51,7 @@ function FormKennel() {
       <Daftar kosong={booking.KENNELS.length === 0}>
         {booking.KENNELS.map((k) => (
           <Baris key={k.id_kennel} judul={k.nomor_kandang || k.nama_kandang}
-            meta={[booking.branchById(k.branch_id)?.nama_cabang, k.tipe_kandang, k.status_kandang].filter(Boolean).join(' · ')}
+            meta={[booking.branchById(k.branch_id)?.nama_cabang, k.tipe_kandang, labelStatus(k.status_kandang)].filter(Boolean).join(' · ')}
             onDelete={() => booking.deleteKennel(k.id_kennel)} />
         ))}
       </Daftar>

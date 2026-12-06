@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
 import { useAuth } from '../logic/auth.jsx'
+import { labelPeran } from '../logic/utils.js'
 
 /* Halaman 403: sudah login tapi peran (user_privilege) tidak punya akses,
   misalnya membuka /admin dengan akun customer / staff_groomer. */
@@ -17,7 +18,7 @@ function Forbidden() {
         <h2 className="font-display text-2xl sm:text-3xl font-bold mt-2">Akses ditolak</h2>
         <p className="mt-3 text-muted max-w-md mx-auto">
           {auth.user
-            ? <>Kamu masuk sebagai <b>{auth.user.nama_lengkap}</b> ({auth.user.user_privilege}), dan peran ini tidak punya izin membuka halaman tersebut.</>
+            ? <>Kamu masuk sebagai <b>{auth.user.nama_lengkap}</b> ({labelPeran(auth.user.user_privilege)}), dan peran ini tidak punya izin membuka halaman tersebut.</>
             : <>Halaman ini hanya untuk peran tertentu. Masuk dulu dengan akun yang punya izin.</>}
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
