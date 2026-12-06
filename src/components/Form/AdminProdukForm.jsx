@@ -75,6 +75,9 @@ function FormProduk() {
         {shop.PRODUCTS.map((p) => (
           <Baris key={p.id} judul={p.nama_produk}
             meta={[p.nama_kategori, p.nama_brand, rp(p.price), `stok ${shop.stockOf(p.id)}`].filter(Boolean).join(' · ')}
+            badge={p.aktif === false ? 'Nonaktif' : null}
+            onToggle={() => shop.setProductAktif(p.id, p.aktif === false)}
+            toggleLabel={p.aktif === false ? 'Aktifkan' : 'Nonaktifkan'}
             onDelete={() => shop.deleteProduct(p.id)} />
         ))}
       </Daftar>

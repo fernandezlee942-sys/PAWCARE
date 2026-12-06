@@ -66,6 +66,7 @@ function Home() {
   /* filter + pencarian produk */
   const q = query.trim().toLowerCase();
   const list = shop.PRODUCTS.filter((p) =>
+    p.aktif !== false &&
     (activeCat === 'All' || p.nama_kategori === activeCat) &&
     (!q || p.nama_produk.toLowerCase().includes(q) || p.nama_kategori.toLowerCase().includes(q)));
 

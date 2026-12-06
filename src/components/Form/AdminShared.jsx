@@ -33,15 +33,22 @@ export function Daftar({ kosong, children }) {
   );
 }
 
-export function Baris({ judul, meta, onDelete }) {
+export function Baris({ judul, meta, onDelete, badge, onToggle, toggleLabel }) {
   return (
     <li className="py-2.5 flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="font-semibold truncate">{judul}</p>
+        <p className="font-semibold truncate">{judul}
+          {badge && <span className="ml-2 rounded-full bg-[var(--tint-1)] px-2 py-0.5 text-xs font-bold">{badge}</span>}
+        </p>
         {meta && <p className="text-sm text-muted truncate">{meta}</p>}
       </div>
-      <button type="button" className="btn-outline btn-sm shrink-0"
-        onClick={() => { if (window.confirm(`Hapus "${judul}"?`)) onDelete(); }}>Hapus</button>
+      <div className="flex items-center gap-2 shrink-0">
+        {onToggle && (
+          <button type="button" className="btn-outline btn-sm shrink-0" onClick={onToggle}>{toggleLabel}</button>
+        )}
+        <button type="button" className="btn-outline btn-sm shrink-0"
+          onClick={() => { if (window.confirm(`Hapus "${judul}"?`)) onDelete(); }}>Hapus</button>
+      </div>
     </li>
   );
 }

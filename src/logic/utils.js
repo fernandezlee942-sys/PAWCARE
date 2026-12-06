@@ -120,6 +120,7 @@ export function mapProduct(row) {
     emoji: isDog ? '🐶' : isCat ? '🐱' : '🐾',
     price: Number(v.harga ?? 0),
     stock: v.stok ?? 0,
+    aktif: row.aktif !== false,
     variant: {
       id_variant: v.id_variant ?? row.id_product, product_id: row.id_product,
       sku: v.sku || null, nama_varian: v.nama_varian || 'Standard',

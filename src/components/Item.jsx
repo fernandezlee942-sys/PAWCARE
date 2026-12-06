@@ -35,7 +35,7 @@ function Item() {
       </div>
     );
   }
-  if (!p) return <NotFound />;
+  if (!p || p.aktif === false) return <NotFound />;
 
   const s = shop.stockOf(p.id);
   const sold = s <= 0;

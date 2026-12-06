@@ -62,7 +62,7 @@ export function ShopProvider({ children }) {
     (async () => {
       try {
         const [prodRes, catRes, brandRes, ordRes, odRes, prRes, subRes, sdRes] = await Promise.all([
-          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori, gambar_default), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
+          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, aktif, categories(nama_kategori, gambar_default), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
           supabase.from('categories').select('*').order('id_category'),
           supabase.from('brands').select('*').order('id_brand'),
           supabase.from('orders').select('*').order('id_order', { ascending: false }),
@@ -119,6 +119,7 @@ export function ShopProvider({ children }) {
   function addToCartQty(id, qty = 1, buyNow = false) {
     const p = prod(id);
     if (!p) return { ok: false, msg: 'Produk tidak ditemukan.' };
+    if (p.aktif === false) return { ok: false, msg: 'Produk ini sedang nonaktif dan tidak bisa dibeli.' };
     const s = stockOf(id);
     if (s <= 0) return { ok: false, msg: 'Maaf, stok produk ini sudah habis.' };
     const existing = cart.find((c) => c.id === id);
@@ -423,10 +424,43 @@ export function ShopProvider({ children }) {
     setProducts((prev) => [...prev, mapped]);
     return mapped;
   }
+  /* Mengaktifkan atau menonaktifkan produk. Produk nonaktif
+      hilang dari katalog dan tidak bisa dibeli, tetapi baris
+      datanya tetap tersimpan di database. */
+  async function setProductAktif(id, aktif) {
+    if (!supabase) return;
+    const { error } = await supabase.from('products').update({ aktif }).eq('id_product', id);
+    if (error) {
+      toast(aktif
+        ? 'Produk gagal diaktifkan kembali. Silakan coba lagi.'
+        : 'Produk gagal dinonaktifkan. Silakan coba lagi.');
+      return;
+    }
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, aktif } : p)));
+  }
+
+  /* Menghapus produk secara permanen. Bila database menolak
+      karena produk sudah mempunyai riwayat transaksi (kode
+      kesalahan foreign key 23503), admin diberi penjelasan dan
+      ditawari menonaktifkan produknya sebagai gantinya, karena
+      mencoba menghapus ulang tidak akan pernah berhasil selama
+      riwayat itu masih ada. */
   async function deleteProduct(id) {
     if (!supabase) return;
     const { error } = await supabase.from('products').delete().eq('id_product', id);
-    if (error) { toast('Produk gagal dihapus dari database. Silakan coba lagi.'); return; }
+    if (error) {
+      if (error.code === '23503') {
+        const nama = prod(id)?.nama_produk || 'Produk ini';
+        const mauNonaktif = window.confirm(
+          `${nama} tidak bisa dihapus permanen karena sudah mempunyai riwayat transaksi. `
+          + 'Produk yang mempunyai riwayat harus tetap tersimpan supaya data pesanan dan langganan tidak rusak. '
+          + 'Nonaktifkan produk ini supaya hilang dari katalog dan tidak bisa dibeli lagi?');
+        if (mauNonaktif) await setProductAktif(id, false);
+        return;
+      }
+      toast('Produk gagal dihapus dari database. Silakan coba lagi.');
+      return;
+    }
     setProducts((prev) => prev.filter((p) => p.id !== id));
     setCart((prev) => prev.filter((c) => c.id !== id));
     setWish((prev) => prev.filter((w) => w !== id));
@@ -441,7 +475,7 @@ export function ShopProvider({ children }) {
     checkVoucher: ambilVoucher, voucherDiscount: hitungDiskon,
     productReviews, addProductReview,
     subs, addSubscription,
-    addProduct, deleteProduct, addCategory, deleteCategory, addBrand, deleteBrand,
+    addProduct, deleteProduct, setProductAktif, addCategory, deleteCategory, addBrand, deleteBrand,
   };
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }

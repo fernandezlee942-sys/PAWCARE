@@ -100,6 +100,7 @@ function Troli() {
   /* rekomendasi / semua produk */
   const q = recQ.trim().toLowerCase();
   const recItems = shop.PRODUCTS.filter((p) =>
+    p.aktif !== false &&
     (recCat === 'All' || p.cats.includes(recCat)) &&
     (!q || p.nama_produk.toLowerCase().includes(q) || p.cats.join(' · ').toLowerCase().includes(q)));
 
