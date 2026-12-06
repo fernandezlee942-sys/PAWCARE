@@ -106,12 +106,12 @@ export function mapBranch(row) {
 export function mapVet(row) {
 
   /* Tabel.sql: veterinarians hanya punya id_dokter, nama_dokter,
-      no_str, no_telepon. */
+      no_telepon. */
   return {
     id_dokter: row.id_dokter, nama_dokter: row.nama_dokter,
     spesialisasi: null, branch_id: null,
     jadwal_praktik: null, pengalaman_tahun: null,
-    no_str: row.no_str, no_telepon: row.no_telepon ?? null,
+    no_telepon: row.no_telepon ?? null,
   };
 }
 export function mapKennel(row) {

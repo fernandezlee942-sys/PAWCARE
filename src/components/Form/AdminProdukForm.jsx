@@ -54,7 +54,7 @@ function FormProduk() {
         <Field label="Aturan pakai / dosis"><input className={INPUT} value={f.aturan_dosis_pakai} onChange={set('aturan_dosis_pakai')} placeholder="2x sehari (boleh kosong)" /></Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Nama varian"><input className={INPUT} value={f.nama_varian} onChange={set('nama_varian')} placeholder="400 gram" /></Field>
-          <Field label="SKU"><input className={INPUT} value={f.sku} onChange={set('sku')} placeholder="RC-KIT-400" /></Field>
+          <Field label="Kode stok (SKU)"><input className={INPUT} value={f.sku} onChange={set('sku')} placeholder="RC-KIT-400" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Harga varian (Rp) *"><input className={INPUT} type="number" min="0" value={f.harga} onChange={set('harga')} placeholder="85000" /></Field>

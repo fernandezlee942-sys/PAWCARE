@@ -100,8 +100,8 @@ function Vet() {
                 <p className={K.sub}>Pilih dokter, lalu lanjut booking jadwal.</p>
                 <div className={K.grid}>
                   {booking.VETS.map((d) => (
-                    <Kartu key={d.id_dokter} label={d.no_str} judul={d.nama_dokter}
-                      deskripsi={d.no_telepon ? 'Telp: ' + d.no_telepon : 'No. STR: ' + d.no_str}
+                    <Kartu key={d.id_dokter} label="Dokter Hewan" judul={d.nama_dokter}
+                      deskripsi={d.no_telepon ? 'Telp: ' + d.no_telepon : 'Dokter hewan PawCare.'}
                       tengah={rate('doctor', d.id_dokter)}
                       tombol="Booking dokter ini"
                       onKlik={() => { setPilihan({ service: 10, dokter: d.id_dokter }); bukaTab('booking', true); }} />

@@ -151,13 +151,13 @@ export function BookingProvider({ children }) {
   /* panel admin: data master klinik */
   async function addVet(data) {
 
-    /* Tabel.sql: veterinarians = nama_dokter, no_str (UNIK, wajib), no_telepon. */
+    /* Tabel.sql: veterinarians = nama_dokter, no_telepon. */
     if (!supabase) { toast('Database belum tersambung.'); return null; }
     const { data: row, error } = await supabase.from('veterinarians').insert({
-      nama_dokter: data.nama_dokter, no_str: data.no_str,
+      nama_dokter: data.nama_dokter,
       no_telepon: data.no_telepon || null,
     }).select().single();
-    if (error || !row) { toast('Dokter gagal disimpan ke database. Pastikan nomor STR belum dipakai oleh dokter lain.'); return null; }
+    if (error || !row) { toast('Dokter gagal disimpan ke database. Silakan coba lagi.'); return null; }
     const mapped = mapVet(row);
     setVets((prev) => [...prev, mapped]);
     return mapped;

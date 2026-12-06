@@ -76,7 +76,7 @@ function Item() {
 
             <p className="mt-4">{p.deskripsi}</p>
             {p.aturan_dosis_pakai && <p className="mt-2 text-sm text-muted">Aturan pakai: {p.aturan_dosis_pakai}</p>}
-            <p className="mt-2 text-sm text-muted">Varian: {p.variant.nama_varian} · SKU: {p.variant.sku}</p>
+            <p className="mt-2 text-sm text-muted">Varian: {p.variant.nama_varian}</p>
 
             <div className="mt-5 flex items-center gap-3">
               <span className="field-label" style={{ margin: 0 }}>Jumlah</span>

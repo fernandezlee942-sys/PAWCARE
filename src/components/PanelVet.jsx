@@ -17,14 +17,14 @@ import { tanggalLokal } from '../logic/utils.js'
   yang tipe layanannya bukan Grooming dan bukan Pet Hotel, dengan
   langkah status menunggu_konfirmasi -> diterima -> selesai.
   Akun vet hanya melihat booking klinik milik dokternya sendiri.
-  Kecocokan akun ke data dokter ditentukan dari nama lengkap akun
-  yang sama dengan nama_dokter pada tabel veterinarians, karena
-  booking dan rekam medis memang menunjuk ke tabel itu. Admin
-  melihat semua booking klinik. Bila nama akun vet belum cocok
-  dengan dokter mana pun, halaman ini menampilkan penjelasan bahwa
-  akunnya belum terhubung ke data dokter. Booking grooming
-  ditangani dari Panel Staff dan booking pet hotel juga ditangani
-  dari Panel Staff. */
+  Akun terhubung ke data dokternya lewat kolom dokter_id pada
+  tabel users, yang menunjuk ke baris dokternya pada tabel
+  veterinarians, karena booking dan rekam medis memang menunjuk
+  ke tabel itu. Admin melihat semua booking klinik. Bila kolom
+  dokter_id akun vet masih kosong, halaman ini menampilkan
+  penjelasan bahwa akunnya belum terhubung ke data dokter.
+  Booking grooming ditangani dari Panel Staff dan booking pet
+  hotel juga ditangani dari Panel Staff. */
 
 const FILTER_VET = [
   ['semua', 'Semua'],
@@ -38,13 +38,6 @@ const LANGKAH_KLINIK = {
   menunggu_konfirmasi: ['Terima Booking', 'diterima'],
   diterima: ['Tandai Selesai', 'selesai'],
 };
-
-/* Nama disamakan dengan huruf kecil semua dan tanpa spasi di ujung,
-  supaya perbedaan kecil pada penulisan nama tidak memutuskan
-  kecocokan akun ke data dokter. */
-function namaSama(a, b) {
-  return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
-}
 
 /* halaman panel vet */
 function PanelVet() {
@@ -61,11 +54,12 @@ function PanelVet() {
   const tipe = (b) => booking.serviceById(b.service_id)?.tipe_layanan;
   const hariIni = tanggalLokal();
 
-  /* Data dokter milik akun yang sedang masuk. Admin tidak dibatasi
-    ke satu dokter, jadi untuk admin nilainya selalu null dan
-    antreannya berisi semua booking klinik. */
+  /* Data dokter milik akun yang sedang masuk, diambil dari kolom
+    dokter_id akun itu. Admin tidak dibatasi ke satu dokter, jadi
+    untuk admin nilainya selalu null dan antreannya berisi semua
+    booking klinik. */
   const dokterSaya = saya.user_privilege === 'vet'
-    ? booking.VETS.find((v) => namaSama(v.nama_dokter, saya.nama_lengkap)) || null
+    ? booking.vetById(saya.dokter_id) || null
     : null;
   const belumTerhubung = saya.user_privilege === 'vet' && !dokterSaya;
 
@@ -135,7 +129,7 @@ function PanelVet() {
         {belumTerhubung ? (
           <div className="card p-5 mt-10">
             <p className="font-semibold">Akunmu belum terhubung ke data dokter.</p>
-            <p className="mt-1 text-muted">Nama akunmu belum sama dengan nama dokter mana pun pada data PawCare. Silakan hubungi admin supaya namamu disamakan dengan data dokter.</p>
+            <p className="mt-1 text-muted">Akunmu belum dihubungkan ke data dokter mana pun pada data PawCare. Silakan hubungi admin supaya akunmu dihubungkan ke data dokter.</p>
           </div>
         ) : (
           <>

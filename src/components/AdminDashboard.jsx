@@ -229,7 +229,7 @@ function AdminDashboard() {
               <li key={p.id} className="py-2 flex items-center justify-between gap-3">
                 <span className="min-w-0">
                   <span className="font-semibold block truncate">{p.nama_produk}</span>
-                  <span className="text-xs text-muted">{p.nama_kategori} · {p.variant.sku || 'tanpa SKU'}</span>
+                  <span className="text-xs text-muted">{p.nama_kategori}</span>
                 </span>
                 <span className="tag" data-low-stock={p.id_product}>Stok: {p.stock}</span>
               </li>

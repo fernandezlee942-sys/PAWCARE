@@ -65,16 +65,16 @@ function BookingKlinikForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
   const kennels = booking.KENNELS.filter((k) => k.branch_id === Number(branchId) && k.status_kandang === 'tersedia');
 
   /* Daftar dokter pada formulir ini berasal dari akun user yang
-      hak aksesnya vet. Setiap akun vet dicocokkan ke baris dokter
-      pada tabel veterinarians dari nama lengkapnya, dan yang
-      disimpan pada booking tetap id dokter dari tabel itu, jadi
-      tampilan daftarnya sama seperti sebelumnya. Akun vet yang
-      namanya belum cocok dengan data dokter mana pun tidak
-      ditampilkan, karena booking untuknya tidak bisa menunjuk
-      ke dokter mana pun. */
+      hak aksesnya vet. Setiap akun vet dihubungkan ke baris dokter
+      pada tabel veterinarians lewat kolom dokter_id akun itu, dan
+      yang disimpan pada booking tetap id dokter dari tabel itu,
+      jadi tampilan daftarnya sama seperti sebelumnya. Akun vet
+      yang kolom dokter_id-nya masih kosong tidak ditampilkan,
+      karena booking untuknya tidak bisa menunjuk ke dokter
+      mana pun. */
   const daftarDokter = auth.users
-    .filter((u) => u.user_privilege === 'vet')
-    .map((u) => booking.VETS.find((v) => String(v.nama_dokter).trim().toLowerCase() === String(u.nama_lengkap).trim().toLowerCase()))
+    .filter((u) => u.user_privilege === 'vet' && u.dokter_id)
+    .map((u) => booking.vetById(u.dokter_id))
     .filter(Boolean);
 
   /* Jam yang sudah terisi untuk dokter dan tanggal yang sedang
@@ -197,7 +197,7 @@ function BookingKlinikForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
               <select id="dr" className={K.input} value={dokterId} aria-invalid={inv('dr')}
                 onChange={(e) => { setDokterId(e.target.value); clear('dr'); }}>
                 <option value="">-- Pilih --</option>
-                {daftarDokter.map((d) => <option key={d.id_dokter} value={d.id_dokter}>{d.nama_dokter} ({d.no_str})</option>)}
+                {daftarDokter.map((d) => <option key={d.id_dokter} value={d.id_dokter}>{d.nama_dokter}</option>)}
               </select>
             </Field>
           </div>

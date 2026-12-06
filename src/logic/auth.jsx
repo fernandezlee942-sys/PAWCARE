@@ -14,7 +14,7 @@ const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
 const SESSION_KEY = 'pawcare_session';
-const USER_COLS = 'id_user, nama_lengkap, email, no_hp, alamat, user_privilege, status_akun, created_at, last_login, avatar_url';
+const USER_COLS = 'id_user, nama_lengkap, email, no_hp, alamat, user_privilege, status_akun, created_at, last_login, avatar_url, dokter_id';
 
 export function AuthProvider({ children }) {
 
@@ -63,6 +63,7 @@ export function AuthProvider({ children }) {
     const s = {
       id_user: data.user.id_user, nama_lengkap: data.user.nama_lengkap, email: data.user.email,
       user_privilege: data.user.user_privilege, avatar_url: data.user.avatar_url || null,
+      dokter_id: data.user.dokter_id ?? null,
     };
     setSession(s);
     setDirectory((prev) => prev.some((u) => u.id_user === s.id_user)
