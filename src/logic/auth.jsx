@@ -9,7 +9,7 @@ import { load, save } from './utils.js';
    (supabase.rpc) yang meng-hash & memverifikasi password dengan
    bcrypt (pgcrypto) — password mentah tidak pernah disimpan di
    browser dan hash tidak pernah diunduh ke browser.
-   Foto profil memakai pola umum Supabase Storage: file diunggah ke
+   Foto profil memakai pola umum Supabase Storage: file diunggah - ke
    bucket "avatars", URL publiknya disimpan di users.avatar_url.
    ===================================================================== */
 const AuthContext = createContext(null);
