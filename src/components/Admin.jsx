@@ -37,7 +37,6 @@ function Admin() {
 
   if (!auth.user || auth.user.user_privilege !== 'admin') return <Forbidden />;
 
-  const bookings = [...booking.bookings].sort((a, b) => String(b.booking_time).localeCompare(String(a.booking_time)));
   const lompat = (id) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth' });
 
   return (
@@ -55,7 +54,6 @@ function Admin() {
           {[
             ['dashboard', 'Dashboard'],
             ['kelola', 'Kelola Data'],
-            ['booking', 'Booking'],
             ['pesanan', 'Pesanan'],
           ].map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id}
@@ -107,36 +105,6 @@ function Admin() {
         <Seksi id="adm-katbrand" judul="Kategori & brand" sub="Pilihan untuk form produk di atas. Kategori/brand yang masih dipakai produk tidak bisa dihapus dari database.">
           <FormKategoriBrand />
         </Seksi>
-        </>)}
-
-        {tab === 'booking' && (<>
-        <h2 className="font-display text-2xl font-bold mt-12">Semua booking (service_bookings)</h2>
-        <div className="mt-4 overflow-x-auto card">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left border-b-[1.5px] border-line">
-                <th className="p-3">Kode</th><th className="p-3">Pemilik</th><th className="p-3">Hewan</th>
-                <th className="p-3">Layanan</th><th className="p-3">Dokter</th><th className="p-3">Cabang</th><th className="p-3">Waktu</th>
-                <th className="p-3">Total</th><th className="p-3">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bookings.map((b) => (
-                <tr key={b.id_booking} className="border-b-[1.5px] border-line">
-                  <td className="p-3 font-semibold">{b.booking_code}</td>
-                  <td className="p-3">{auth.userById(b.user_id)?.nama_lengkap || b.user_id}</td>
-                  <td className="p-3">{pets.petById(b.pet_id)?.nama_hewan || '-'}</td>
-                  <td className="p-3">{booking.serviceById(b.service_id)?.nama_layanan || b.service_id}</td>
-                  <td className="p-3">{b.dokter_id ? (booking.vetById(b.dokter_id)?.nama_dokter || b.dokter_id) : '-'}</td>
-                  <td className="p-3">{booking.branchById(b.branch_id)?.nama_cabang || b.branch_id}</td>
-                  <td className="p-3">{String(b.booking_time).replace('T', ' ')}</td>
-                  <td className="p-3">{rp(b.total_biaya)}</td>
-                  <td className="p-3"><span className="tag">{b.status_booking}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
         </>)}
 
         {tab === 'pesanan' && (<>

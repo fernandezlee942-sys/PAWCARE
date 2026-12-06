@@ -104,6 +104,9 @@ function Profil() {
           {(u.user_privilege === 'staff_groomer' || u.user_privilege === 'admin') && (
             <Link to="/staff" className="px-5 py-2.5 rounded-full font-bold bg-brand text-on-brand">Panel Staff</Link>
           )}
+          {(u.user_privilege === 'vet' || u.user_privilege === 'admin') && (
+            <Link to="/panel-vet" className="px-5 py-2.5 rounded-full font-bold bg-brand text-on-brand">Panel Vet</Link>
+          )}
           <button type="button" className="px-5 py-2.5 rounded-full font-bold btn-ghost"
             onClick={() => { logout(); toast('Sampai jumpa!'); }}>Logout</button>
         </div>

@@ -77,6 +77,27 @@ export function BookingProvider({ children }) {
   /* booking -> service_bookings */
   async function addBooking(data) {
     if (!supabase) { toast('Database belum tersambung.'); return null; }
+    const waktu = String(data.booking_time).replace('T', ' ') + ':00';
+
+    /* Booking klinik yang memakai dokter dicek dulu ke database saat
+        itu juga: dokter yang sama tidak boleh punya dua janji pada
+        tanggal dan jam yang sama. Booking yang sudah dibatalkan tidak
+        dihitung, jadi jamnya bebas dipakai lagi. Pemeriksaan ini
+        membaca data terbaru dari database, bukan daftar booking yang
+        sudah dimuat halaman, supaya janji yang baru dibuat pengguna
+        lain tetap terlihat. Bila pemeriksaannya sendiri gagal, proses
+        lanjut ke penyimpanan seperti biasa. */
+    if (data.dokter_id) {
+      const { data: bentrok, error: errCek } = await supabase.from('service_bookings')
+        .select('id_booking')
+        .eq('dokter_id', data.dokter_id)
+        .eq('booking_time', waktu)
+        .neq('status_booking', 'dibatalkan');
+      if (!errCek && bentrok && bentrok.length > 0) {
+        toast('Dokter yang dipilih sudah memiliki janji pada tanggal dan jam tersebut. Silakan pilih jam atau hari lain.');
+        return null;
+      }
+    }
     const code = 'PC-' + Math.random().toString(36).slice(2, 8).toUpperCase();
     const { data: row, error } = await supabase.from('service_bookings').insert({
       booking_code: code,
@@ -84,7 +105,7 @@ export function BookingProvider({ children }) {
       service_id: data.service_id, branch_id: data.branch_id,
       kennel_id: data.kennel_id ?? null,
       dokter_id: data.dokter_id ?? null,
-      booking_time: String(data.booking_time).replace('T', ' ') + ':00',
+      booking_time: waktu,
       check_in_time: data.check_in_time ? data.check_in_time + ' 09:00:00' : null,
       check_out_time: data.check_out_time ? data.check_out_time + ' 09:00:00' : null,
       status_booking: 'menunggu_konfirmasi',

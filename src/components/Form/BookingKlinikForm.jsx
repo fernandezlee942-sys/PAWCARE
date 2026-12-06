@@ -63,6 +63,33 @@ function BookingKlinikForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
   const malam = ci && co ? Math.max(0, Math.round((new Date(co) - new Date(ci)) / 864e5)) : 0;
   const total = !service ? 0 : isHotel ? service.harga_layanan * malam : service.harga_layanan;
   const kennels = booking.KENNELS.filter((k) => k.branch_id === Number(branchId) && k.status_kandang === 'tersedia');
+
+  /* Daftar dokter pada formulir ini berasal dari akun user yang
+      hak aksesnya vet. Setiap akun vet dicocokkan ke baris dokter
+      pada tabel veterinarians dari nama lengkapnya, dan yang
+      disimpan pada booking tetap id dokter dari tabel itu, jadi
+      tampilan daftarnya sama seperti sebelumnya. Akun vet yang
+      namanya belum cocok dengan data dokter mana pun tidak
+      ditampilkan, karena booking untuknya tidak bisa menunjuk
+      ke dokter mana pun. */
+  const daftarDokter = auth.users
+    .filter((u) => u.user_privilege === 'vet')
+    .map((u) => booking.VETS.find((v) => String(v.nama_dokter).trim().toLowerCase() === String(u.nama_lengkap).trim().toLowerCase()))
+    .filter(Boolean);
+
+  /* Jam yang sudah terisi untuk dokter dan tanggal yang sedang
+      dipilih, diambil dari daftar booking yang sudah dimuat. Booking
+      yang sudah dibatalkan tidak dihitung. Jam terisi ini tidak bisa
+      dipilih pada daftar jam, dan penyimpanan booking tetap
+      memeriksanya sekali lagi ke database. */
+  const jamTerisi = new Set(
+    booking.bookings
+      .filter((b) => needsDokter && dokterId && bt
+        && Number(b.dokter_id) === Number(dokterId)
+        && b.status_booking !== 'dibatalkan'
+        && String(b.booking_time).slice(0, 10) === bt)
+      .map((b) => String(b.booking_time).slice(11, 16)),
+  );
   const clear = (k) => setErrors((e) => ({ ...e, [k]: '' }));
   const inv = (k) => errors[k] ? 'true' : undefined;
 
@@ -170,7 +197,7 @@ function BookingKlinikForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
               <select id="dr" className={K.input} value={dokterId} aria-invalid={inv('dr')}
                 onChange={(e) => { setDokterId(e.target.value); clear('dr'); }}>
                 <option value="">-- Pilih --</option>
-                {booking.VETS.map((d) => <option key={d.id_dokter} value={d.id_dokter}>{d.nama_dokter} ({d.no_str})</option>)}
+                {daftarDokter.map((d) => <option key={d.id_dokter} value={d.id_dokter}>{d.nama_dokter} ({d.no_str})</option>)}
               </select>
             </Field>
           </div>
@@ -208,7 +235,7 @@ function BookingKlinikForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
               <select id="jm" className={K.input} value={jm} aria-invalid={inv('jm')}
                 onChange={(e) => { setJm(e.target.value); clear('jm'); }}>
                 <option value="">-- Pilih --</option>
-                {booking.jamBooking.map((j) => <option key={j} value={j}>{j}</option>)}
+                {booking.jamBooking.map((j) => <option key={j} value={j} disabled={jamTerisi.has(j)}>{j}</option>)}
               </select>
             </Field>
           </div>

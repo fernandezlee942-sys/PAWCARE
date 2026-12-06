@@ -829,3 +829,46 @@ gap: 10px;
 #Contact .contact-icons img{
 display: block;
 }
+
+/* Logo dan ikon banner khusus layar HP. Lebar dibebaskan mengikuti
+  tinggi yang sudah ada supaya bentuk gambar asli tidak tertarik
+  gepeng. Khusus Logo1Img, berkas logonya punya ruang kosong
+  besar di atas dan bawah tulisan, jadi lebarnya diisi penuh lalu
+  ruang kosong itu dipangkas dengan object-fit cover. Gambarnya
+  sendiri tidak ditarik. Aturan banner untuk layar besar di atas
+  tidak diubah sama sekali. */
+@media (max-width: 768px) {
+#Banner img#Logo1Img{
+width: 32vw;
+height: 8vh;
+object-fit: cover;
+}
+#Banner img#AkunImg{
+width: auto;
+height: 7vh;
+}
+#Banner img#LokasiImg{
+width: auto;
+height: 7vh;
+}
+#BannerBottom img#MainPgImg{
+width: auto;
+height: 8vh;
+}
+#BannerBottom img#TroliImg{
+width: 14vw;
+height: auto;
+}
+#BannerBottom img#HomeImg{
+width: auto;
+height: 7vh;
+}
+#BannerBottom img#LayananImg{
+width: auto;
+height: 7vh;
+}
+#BannerBottom img#ContactImg{
+width: auto;
+height: 8vh;
+}
+}
