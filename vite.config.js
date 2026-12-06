@@ -8,10 +8,14 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    port: 5173, // Port frontend Vite
+
+    /* Port frontend Vite */
+    port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000', // Port backend Express kamu
+
+        /* Port backend Express kamu */
+        target: 'http://localhost:5000',
         changeOrigin: true,
       },
     },
