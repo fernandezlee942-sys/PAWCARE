@@ -552,6 +552,17 @@ html {
   box-shadow: 10px 10px 0 var(--brand);
 }
 
+/* Foto hero mengisi blob sampai ke tepi bingkai merah mudanya. Aturan
+  padding warisan untuk semua isi grid dikecualikan di dalam blob,
+  supaya kotak pas foto sama dengan kotak blob dan foto tidak
+  terpotong lebih dari yang perlu. */
+.hero-blob,
+.hero-blob .gambarweb,
+.hero-blob .gambarweb-real,
+.hero-blob .gambarweb-ph {
+  padding: 0;
+}
+
 /* KARTU */
 .card {
   background: var(--surface);

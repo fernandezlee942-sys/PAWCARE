@@ -1,6 +1,5 @@
 import './css/HomeStyle.css'
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom'
 import BannerBottom from './BannerBottom'
 import BannerTop from './BannerTop'
 import LoadingCat from './LoadingCat.jsx'
@@ -20,8 +19,8 @@ import FormProduk from './Form/AdminProdukForm.jsx'
 import FormKategoriBrand from './Form/AdminKategoriBrandForm.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
 
-/* Panel admin: halaman terbatas peran:
-  belum login -> diarahkan ke /account; login tapi bukan admin -> 403.
+/* Panel admin: halaman khusus peran admin. Siapa pun yang bukan admin
+  melihat halaman 403, termasuk pengunjung yang belum masuk sama sekali.
   Selain ringkasan + tabel, admin bisa INPUT data master (dokter,
   layanan, cabang, kennel, produk, kategori, brand) yang langsung
   muncul sebagai pilihan di form booking dan katalog.
@@ -36,8 +35,7 @@ function Admin() {
 
   const [tab, setTab] = useState('dashboard');
 
-  if (!auth.user) return <Navigate to="/account" replace />;
-  if (auth.user.user_privilege !== 'admin') return <Forbidden />;
+  if (!auth.user || auth.user.user_privilege !== 'admin') return <Forbidden />;
 
   const bookings = [...booking.bookings].sort((a, b) => String(b.booking_time).localeCompare(String(a.booking_time)));
   const lompat = (id) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth' });

@@ -105,7 +105,7 @@ function Home() {
               <a href="#produk" className="px-6 py-3 rounded-full font-bold btn-ghost text-center">Belanja produk</a>
             </div>
           </div>
-          <div className="relative h-56 sm:h-72 md:h-80">
+          <div className="relative aspect-[11/6]">
             <div className="hero-blob absolute inset-0 overflow-hidden">
               <GambarWeb src={webImg('DOGnCAT.jpg')} alt="Anak anjing dan kucing bermain bersama"
                 className="w-full h-full object-cover" />
