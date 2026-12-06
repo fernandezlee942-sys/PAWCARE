@@ -4,9 +4,10 @@ import { useAuth } from './auth.jsx';
 import { usePets } from './pets.jsx';
 import { useToast } from './toast.jsx';
 import {
-  FREE_SHIP_MIN, SHIP_FEE, VOUCHERS, load, save,
+  load, save,
   mapProduct, mapOrder, mapProdReview, mapSubDetail,
 } from './utils.js';
+import { ambilPengaturan, parsePengaturan } from './pengaturan.js';
 
 /* SHOP: katalog produk (products + product_variants + categories +
     brands), troli & wishlist, checkout (orders + order_details),
@@ -37,12 +38,22 @@ export function ShopProvider({ children }) {
   const [orders, setOrders] = useState([]);
   const [productReviews, setProductReviews] = useState([]);
   const [subs, setSubs] = useState({ auto_subscriptions: [], subscription_details: [] });
+  const [pengaturan, setPengaturan] = useState(() => parsePengaturan(null));
   const [catalogReady, setCatalogReady] = useState(false);
   const { user } = useAuth();
   const { myPets } = usePets();
   const toast = useToast();
 
   useEffect(() => { save(CART_KEY, cart); }, [cart]);
+
+  /* pengaturan toko dari tabel pengaturan. Nilainya menggantikan
+      bawaan di kode hanya bila tabelnya terbaca dengan baik, jadi
+      ongkir dan kawanannya selalu punya nilai yang sah. */
+  useEffect(() => {
+    let alive = true;
+    ambilPengaturan().then((p) => { if (alive) setPengaturan(p); });
+    return () => { alive = false; };
+  }, []);
 
   /* GET katalog + transaksi dari Supabase (saat aplikasi dibuka) */
   useEffect(() => {
@@ -51,7 +62,7 @@ export function ShopProvider({ children }) {
     (async () => {
       try {
         const [prodRes, catRes, brandRes, ordRes, odRes, prRes, subRes, sdRes] = await Promise.all([
-          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori, gambar_default), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
+          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori, gambar_default, emoji), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
           supabase.from('categories').select('*').order('id_category'),
           supabase.from('brands').select('*').order('id_brand'),
           supabase.from('orders').select('*').order('id_order', { ascending: false }),
@@ -148,6 +159,42 @@ export function ShopProvider({ children }) {
     return ada ? 'Produk berhasil dihapus dari wishlist.' : 'Produk berhasil ditambahkan ke wishlist ❤️';
   }
 
+  /* Voucher dibaca dari tabel vouchers yang dikelola admin lewat
+      SQL. Kode yang diketik pengguna dicocokkan dengan kode
+      tersimpan yang selalu ditulis huruf besar. Voucher hanya
+      berlaku bila statusnya aktif, waktu pemakaian berada di
+      dalam masa berlakunya, dan subtotal mencapai minimal
+      belanja yang disyaratkan. Voucher yang ditandai sekali pakai
+      per pengguna ditolak bila akun ini sudah pernah memakainya
+      pada pesanan yang statusnya bukan dibatalkan. */
+  async function ambilVoucher(kodeMentah, subtotal) {
+    const kosong = { voucher: null, sudahDipakai: false };
+    const kode = String(kodeMentah || '').trim().toUpperCase();
+    if (!kode || !supabase) return kosong;
+    const { data: v } = await supabase.from('vouchers').select('*').eq('kode', kode).single();
+    if (!v || !v.aktif) return kosong;
+    const kini = new Date();
+    if (v.berlaku_mulai && new Date(v.berlaku_mulai) > kini) return kosong;
+    if (v.berlaku_sampai && new Date(v.berlaku_sampai) < kini) return kosong;
+    if (subtotal < Number(v.minimal_belanja || 0)) return kosong;
+    if (v.sekali_per_pengguna && user) {
+      const { data: pernah } = await supabase.from('orders').select('id_order')
+        .eq('user_id', user.id_user).eq('voucher_id', v.id_voucher)
+        .neq('status_order', 'dibatalkan');
+      if (pernah && pernah.length) return { voucher: null, sudahDipakai: true };
+    }
+    return { voucher: v, sudahDipakai: false };
+  }
+
+  /* Potongan harga dari satu baris voucher. Hasil hitungan persen
+      dibulatkan ke bawah. Sesudah itu potongan dibatasi oleh
+      maksimal_diskon bila kolom itu terisi. */
+  function hitungDiskon(v, subtotal) {
+    let disc = Math.floor(subtotal * Number(v.persen_diskon) / 100);
+    if (v.maksimal_diskon != null) disc = Math.min(disc, Number(v.maksimal_diskon));
+    return disc;
+  }
+
   /* checkout -> orders + order_details
       orders.user_id adalah FK NOT NULL, jadi checkout wajib login. */
   async function checkout({ buyer, pay, voucher }) {
@@ -158,8 +205,20 @@ export function ShopProvider({ children }) {
     const short = sel.find((c) => c.qty > stockOf(c.id));
     if (short) return { ok: false, msg: `Stok ${prod(short.id).nama_produk} tidak cukup.` };
     const sub = sel.reduce((a, c) => a + prod(c.id).price * c.qty, 0);
-    const ship = sub === 0 || sub >= FREE_SHIP_MIN ? 0 : SHIP_FEE;
-    const disc = voucher && VOUCHERS[voucher] ? Math.floor(sub * VOUCHERS[voucher]) : 0;
+    const ship = sub === 0 || sub >= pengaturan.gratisOngkirMin ? 0 : pengaturan.ongkir;
+    let disc = 0;
+    let voucherId = null;
+    let voucherDitolak = false;
+    if (voucher) {
+      const hasil = await ambilVoucher(voucher, sub);
+      if (hasil.sudahDipakai) {
+        voucherDitolak = true;
+        toast('Voucher ini sudah pernah dipakai oleh akun kamu. Setiap akun hanya bisa memakai voucher ini satu kali.');
+      } else if (hasil.voucher) {
+        disc = hitungDiskon(hasil.voucher, sub);
+        voucherId = hasil.voucher.id_voucher;
+      }
+    }
     const total = sub + ship - disc;
     const details = sel.map((c) => ({
       id_variant: prod(c.id).variant.id_variant,
@@ -173,7 +232,7 @@ export function ShopProvider({ children }) {
         user_id: user.id_user, total_harga: total, status_order: 'menunggu_pembayaran',
         nama_penerima: buyer?.nama_lengkap || null, no_hp_penerima: buyer?.no_hp || null,
         alamat_pengiriman: buyer?.alamat || null, metode_pembayaran: pay || null,
-        ongkir: ship, diskon: disc,
+        ongkir: ship, diskon: disc, voucher_id: voucherId,
       })
       .select().single();
     if (error || !ord) return { ok: false, msg: 'Pesanan gagal disimpan ke database. Silakan coba lagi.' };
@@ -196,10 +255,11 @@ export function ShopProvider({ children }) {
       tanggal_order: ord.tanggal_order || new Date().toISOString(),
       total_harga: total, status_order: 'menunggu_pembayaran',
       details, buyer, pay, ongkir: ship, diskon: disc, subtotal: sub,
+      voucher_id: voucherId,
     };
     setOrders((prev) => [order, ...prev]);
     setCart((prev) => prev.filter((c) => !sel.includes(c)));
-    return { ok: true, order };
+    return { ok: true, order, voucherDitolak };
   }
   async function payOrder(id_order) {
     if (!supabase) { toast('Database belum tersambung.'); return; }
@@ -333,7 +393,7 @@ export function ShopProvider({ children }) {
     if (vErr || !vrow) { toast('Produk berhasil disimpan, tetapi varian produk gagal disimpan.'); return null; }
     const mapped = mapProduct({
       ...prow,
-      categories: kat ? { nama_kategori: kat.nama_kategori, gambar_default: kat.gambar_default ?? null } : null,
+      categories: kat ? { nama_kategori: kat.nama_kategori, gambar_default: kat.gambar_default ?? null, emoji: kat.emoji ?? null } : null,
       brands: brd ? { nama_brand: brd.nama_brand } : null,
       product_variants: [vrow],
     });
@@ -351,11 +411,12 @@ export function ShopProvider({ children }) {
   }
 
   const value = {
-    PRODUCTS: products, categories, brands, catalogReady,
+    PRODUCTS: products, categories, brands, catalogReady, pengaturan,
     prod, prodByVariant, stockOf,
     cart, cartCount, addToCart, addToCartQty, setCart,
     wish, toggleWish, setWish,
     orders, checkout, payOrder, cancelOrder,
+    checkVoucher: ambilVoucher, voucherDiscount: hitungDiskon,
     productReviews, addProductReview,
     subs, addSubscription,
     addProduct, deleteProduct, addCategory, deleteCategory, addBrand, deleteBrand,

@@ -9,7 +9,7 @@ import ProdImg from './ProdImg'
 import { useShop } from '../logic/shop.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
-import { rp, FREE_SHIP_MIN, SHIP_FEE, VOUCHERS, openDialog, closeDialog } from '../logic/utils.js'
+import { rp, openDialog, closeDialog } from '../logic/utils.js'
 import CheckoutForm from './Form/CheckoutForm.jsx'
 
 /* Port penuh ScriptTroli.js ke React.
@@ -55,22 +55,31 @@ function Troli() {
   const sel = cartItems.filter((c) => c.checked && shop.stockOf(c.id) > 0);
   const qty = sel.reduce((a, c) => a + c.qty, 0);
   const sub = sel.reduce((a, c) => a + shop.prod(c.id).price * c.qty, 0);
-  const ship = sub === 0 || sub >= FREE_SHIP_MIN ? 0 : SHIP_FEE;
-  const disc = voucher ? Math.floor(sub * VOUCHERS[voucher]) : 0;
+  const ship = sub === 0 || sub >= shop.pengaturan.gratisOngkirMin ? 0 : shop.pengaturan.ongkir;
+  const disc = voucher ? shop.voucherDiscount(voucher, sub) : 0;
   const total = sub + ship - disc;
   const selectable = cartItems.filter((c) => shop.stockOf(c.id) > 0);
   const allChecked = selectable.length > 0 && selectable.every((c) => c.checked);
 
   const upd = (id, fn) => shop.setCart(shop.cart.map((c) => c.id === id ? fn({ ...c }) : c));
 
-  function pakaiVoucher() {
+  async function pakaiVoucher() {
     const code = voucherInput.trim().toUpperCase();
-    if (VOUCHERS[code]) {
-      setVoucher(code);
-      setVoucherMsg({ teks: `Voucher ${code} berhasil dipakai. Diskon ${VOUCHERS[code] * 100}% sudah diterapkan.`, ok: true });
+    if (!code) {
+      setVoucher(null);
+      setVoucherMsg({ teks: 'Masukkan kode voucher terlebih dahulu.', ok: false });
+      return;
+    }
+    const hasil = await shop.checkVoucher(code, sub);
+    if (hasil.sudahDipakai) {
+      setVoucher(null);
+      setVoucherMsg({ teks: 'Voucher ini sudah pernah dipakai oleh akun kamu. Setiap akun hanya bisa memakai voucher ini satu kali.', ok: false });
+    } else if (hasil.voucher) {
+      setVoucher(hasil.voucher);
+      setVoucherMsg({ teks: `Voucher ${code} berhasil dipakai. Diskon ${Number(hasil.voucher.persen_diskon)}% sudah diterapkan.`, ok: true });
     } else {
       setVoucher(null);
-      setVoucherMsg({ teks: code ? 'Kode voucher tidak valid.' : 'Masukkan kode voucher terlebih dahulu.', ok: false });
+      setVoucherMsg({ teks: 'Kode voucher tidak valid.', ok: false });
     }
   }
 
@@ -143,12 +152,12 @@ function Troli() {
     const name = fName.trim(), phone = fPhone.trim(), addr = fAddr.trim();
     if (!name || !phone || !addr) return setFormErr('Lengkapi nama, nomor HP, dan alamat terlebih dahulu.');
     if (!/^[0-9+\-\s]{8,16}$/.test(phone)) return setFormErr('Format nomor HP belum benar.');
-    const r = await shop.checkout({ buyer: { nama_lengkap: name, no_hp: phone, alamat: addr }, pay, voucher });
+    const r = await shop.checkout({ buyer: { nama_lengkap: name, no_hp: phone, alamat: addr }, pay, voucher: voucher ? voucher.kode : null });
     if (!r.ok) return setFormErr(r.msg);
     closeDialog(dlgRef.current);
     setVoucher(null); setVoucherInput(''); setVoucherMsg({ teks: '', ok: null });
     setTab('log');
-    toast('Pesanan dibuat. Silakan selesaikan pembayaran.');
+    if (!r.voucherDitolak) toast('Pesanan dibuat. Silakan selesaikan pembayaran.');
   }
 
   return (
@@ -254,7 +263,7 @@ function Troli() {
                 <span>Total</span>
                 <span id="sumTotal">{rp(total)}</span>
               </div>
-              <p className="text-xs text-muted mt-2">Gratis ongkir untuk belanja mulai Rp150.000.</p>
+              <p className="text-xs text-muted mt-2">Gratis ongkir untuk belanja mulai {rp(shop.pengaturan.gratisOngkirMin)}.</p>
 
               <button id="btnCheckout" className="btn-primary w-full mt-4" disabled={qty === 0} onClick={bukaCheckout}>Checkout</button>
             </aside>

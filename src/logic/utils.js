@@ -6,10 +6,6 @@
 import { prodImg } from '../supabase.js';
 
 export const rp = (n) => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-export const JAM = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
-export const FREE_SHIP_MIN = 150000;
-export const SHIP_FEE = 15000;
-export const VOUCHERS = { PAWCARE10: 0.10 };
 export const JENIS_HEWAN = ['Kucing', 'Anjing', 'Kelinci', 'Burung'];
 
 export function tanggalLokal(d = new Date()) {
@@ -46,12 +42,9 @@ export function closeDialog(dlg) {
     categories.gambar_default berisi path di bucket "produk"
     (diisi admin saat membuat kategori, atau oleh file SQL
     03-isi-dummy.sql untuk kategori bawaan). Tidak ada peta
-    nama-file gambar yang ditulis di kode. */
-const EMOJI_KAT = {
-  'Obat Hewan': '💊', 'Vitamin': '💊', 'Vitamin Kucing': '💊', 'Vitamin Anjing': '💊',
-  'Suplemen': '💊', 'Pasir Kucing': '🪣', 'Kandang': '🏠', 'Mainan Hewan': '🎾',
-  'Mainan Kucing': '🪶', 'Peralatan Makan': '🥣', 'Shampoo': '🧴', 'Snack Hewan': '🦴',
-};
+    nama-file gambar yang ditulis di kode. Emoji cadangan kategori
+    juga datang dari database, dari kolom categories.emoji.
+    Kategori tanpa emoji jatuh ke emoji hewan umum di mapProduct. */
 export function mapProduct(row) {
   const variants = [...(row.product_variants || [])].sort((a, b) => a.id_variant - b.id_variant);
   const v = variants[0] || {};
@@ -77,7 +70,7 @@ export function mapProduct(row) {
     deskripsi: row.deskripsi || '',
     aturan_dosis_pakai: row.aturan_dosis_pakai || null,
     img,
-    emoji: EMOJI_KAT[kat] || (isDog ? '🐶' : isCat ? '🐱' : '🐾'),
+    emoji: row.categories?.emoji || (isDog ? '🐶' : isCat ? '🐱' : '🐾'),
     price: Number(v.harga ?? 0),
     stock: v.stok ?? 0,
     variant: {
@@ -88,18 +81,19 @@ export function mapProduct(row) {
   };
 }
 
-/* teks tampilan untuk beberapa layanan (bukan data database.
-    tabel services di Tabel.sql memang tidak punya kolom ini) */
-const SERVICE_EXTRAS = {
-  'Grooming Basic': { ringkas: 'Mandi bersih dan pengeringan.', fasilitas: ['Mandi dengan shampo hewan', 'Pengeringan bulu', 'Cocok untuk perawatan rutin'] },
-  'Grooming Premium': { populer: true, ringkas: 'Mandi, potong kuku, bersihkan telinga, sisir bulu.', fasilitas: ['Semua fasilitas Basic', 'Potong kuku', 'Bersihkan telinga', 'Sisir bulu'] },
-  'Grooming Anti Kutu': { ringkas: 'Perawatan lengkap dengan potong bulu dan parfum.', fasilitas: ['Semua fasilitas Premium', 'Potong bulu (trimming)', 'Parfum hewan', 'Aksesori pita atau bandana'] },
-};
+/* teks tampilan layanan (ringkasan, daftar fasilitas, tanda
+    populer) tinggal di baris layanannya sendiri pada tabel
+    services, jadi mengganti nama layanan tidak menghilangkan
+    deskripsinya. Layanan tanpa isian tampil tanpa blok deskripsi,
+    sama seperti sebelumnya. */
 export function mapService(row) {
   return {
     id_service: row.id_service, nama_layanan: row.nama_layanan,
     tipe_layanan: row.tipe_layanan, harga_layanan: Number(row.harga_layanan),
-    durasi_menit: row.durasi_menit, ...(SERVICE_EXTRAS[row.nama_layanan] || {}),
+    durasi_menit: row.durasi_menit,
+    ringkas: row.ringkasan || undefined,
+    fasilitas: Array.isArray(row.fasilitas) ? row.fasilitas : [],
+    populer: row.populer === true,
   };
 }
 export function mapBranch(row) {
@@ -171,6 +165,13 @@ export function mapOrder(row, detailRows, nameByVariant) {
 export function mapProdReview(row) {
   return {
     id_review: row.id_review, product_id: row.product_id, user_id: row.user_id,
+    rating: row.rating, ulasan: row.ulasan, tanggal_ulasan: String(row.tanggal_ulasan).slice(0, 10),
+  };
+}
+export function mapClinicReview(row) {
+  return {
+    id_review: row.id_review, user_id: row.user_id,
+    target_type: row.target_type, target_id: row.target_id,
     rating: row.rating, ulasan: row.ulasan, tanggal_ulasan: String(row.tanggal_ulasan).slice(0, 10),
   };
 }

@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, useState } from 'react';
 
-/* Toast kecil di pojok layar — dipakai semua modul lewat useToast(). */
+/* Toast kecil di pojok layar. Dipakai semua modul lewat useToast(). */
 const ToastContext = createContext(null);
 export const useToast = () => useContext(ToastContext);
 

@@ -4,7 +4,7 @@ import { useBooking } from '../../logic/booking.jsx'
 import { usePets } from '../../logic/pets.jsx'
 import { useAuth } from '../../logic/auth.jsx'
 import { useToast } from '../../logic/toast.jsx'
-import { rp, JAM, JENIS_HEWAN, tanggalLokal } from '../../logic/utils.js'
+import { rp, JENIS_HEWAN, tanggalLokal } from '../../logic/utils.js'
 
 const INPUT = 'search-input w-full px-4 py-2.5 rounded-2xl select-text aria-invalid:border-(--brand-strong)!';
 const ERR = 'pesan-error min-h-5 text-sm text-brand-strong';
@@ -155,7 +155,7 @@ function BookingGroomingForm({ serviceId, setServiceId }) {
                   aria-invalid={errors.jam ? 'true' : undefined}
                   onChange={(e) => { setJam(e.target.value); clear('jam'); }}>
                   <option value="">-- Pilih --</option>
-                  {JAM.map((j) => <option key={j} value={j}>{j}</option>)}
+                  {booking.jamBooking.map((j) => <option key={j} value={j}>{j}</option>)}
                 </select>
               </Field>
             </div>

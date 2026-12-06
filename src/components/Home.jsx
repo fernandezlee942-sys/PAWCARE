@@ -14,7 +14,6 @@ import { rp, openDialog, closeDialog } from '../logic/utils.js'
 import { webImg } from '../supabase.js'
 import SubscriptionForm from './Form/SubscriptionForm.jsx'
 
-const CATS = ['All', 'Cat', 'Dog', 'Food', 'Accessories', 'Obat'];
 const isSub = (p) => p.cats.includes('Food') || p.cats.includes('Obat');
 const tint = (p) => (p.id % 6) + 1;
 
@@ -33,7 +32,11 @@ function Home() {
   const [subItem, setSubItem] = useState(null);
   const [subQty, setSubQty] = useState(1);
   const [subFreq, setSubFreq] = useState('30');
-  const FREQ_LABEL = { '14': 'Setiap 2 minggu', '30': 'Setiap bulan', '60': 'Setiap 2 bulan' };
+
+  /* pilihan frekuensi langganan datang dari pengaturan toko
+     (tabel pengaturan), bukan daftar yang tertulis di kode */
+  const freqOptions = shop.pengaturan.frekuensiLangganan;
+  const freqLabel = (hari) => freqOptions.find((f) => String(f.hari) === String(hari))?.label || '';
   const nextDate = (d) => { const t = new Date(); t.setDate(t.getDate() + Number(d)); return t.toISOString().slice(0, 10); };
 
   function openSub(p) {
@@ -46,18 +49,25 @@ function Home() {
     if (!subItem) return;
     const r = await shop.addSubscription({
       product: subItem, jumlah: Number(subQty) || 1,
-      frekuensi: FREQ_LABEL[subFreq], nextDate: nextDate(subFreq),
+      frekuensi: freqLabel(subFreq), nextDate: nextDate(subFreq),
     });
     if (!r.ok) { toast(r.msg); return; }
     toast('Langganan ' + subItem.nama_produk + ' sudah aktif.');
     closeDialog(dlgRef.current);
   }
 
+  /* daftar filter dibangkitkan dari kategori produk yang dimuat.
+     Hanya kategori yang dipakai minimal satu produk yang menjadi
+     tombol. Kategori baru yang dibuat admin langsung muncul
+     sebagai tombol begitu ada produk di dalamnya. */
+  const daftarKategori = [...new Set(shop.PRODUCTS.map((p) => p.nama_kategori).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+
   /* filter + pencarian produk */
   const q = query.trim().toLowerCase();
   const list = shop.PRODUCTS.filter((p) =>
-    (activeCat === 'All' || p.cats.includes(activeCat)) &&
-    (!q || p.nama_produk.toLowerCase().includes(q) || p.cats.join(' ').toLowerCase().includes(q)));
+    (activeCat === 'All' || p.nama_kategori === activeCat) &&
+    (!q || p.nama_produk.toLowerCase().includes(q) || p.nama_kategori.toLowerCase().includes(q)));
 
   /* ulasan terbaru (dulu ScriptHome.js reviewList) */
   const latest = [...booking.reviews].slice(-3).reverse().map((r) => ({
@@ -143,7 +153,7 @@ function Home() {
 
           <div className="mt-5 flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
             <div id="filters" className="filters flex gap-2 md:flex-wrap" role="group" aria-label="Filter kategori">
-              {CATS.map((c) => (
+              {['All', ...daftarKategori].map((c) => (
                 <button key={c} className="chip" data-cat={c} aria-pressed={String(activeCat === c)}
                   onClick={() => setActiveCat(c)}>{c === 'All' ? 'Semua' : c}</button>
               ))}
@@ -332,7 +342,7 @@ function Home() {
 
       </main>
 
-<SubscriptionForm dlgRef={dlgRef} subItem={subItem} subQty={subQty} setSubQty={setSubQty} subFreq={subFreq} setSubFreq={setSubFreq} nextDateStr={nextDate(subFreq)} onConfirm={confirmSub} />
+<SubscriptionForm dlgRef={dlgRef} subItem={subItem} subQty={subQty} setSubQty={setSubQty} subFreq={subFreq} setSubFreq={setSubFreq} freqOptions={freqOptions} nextDateStr={nextDate(subFreq)} onConfirm={confirmSub} />
       <BannerBottom />
     </div>
 

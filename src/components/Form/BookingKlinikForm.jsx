@@ -3,7 +3,7 @@ import { useBooking } from '../../logic/booking.jsx'
 import { usePets } from '../../logic/pets.jsx'
 import { useAuth } from '../../logic/auth.jsx'
 import { useToast } from '../../logic/toast.jsx'
-import { rp, JAM, JENIS_HEWAN, tanggalLokal } from '../../logic/utils.js'
+import { rp, JENIS_HEWAN, tanggalLokal } from '../../logic/utils.js'
 
 export const K = {
   grid: 'mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 items-stretch',
@@ -208,7 +208,7 @@ function BookingKlinikForm({ pilihan, clearPilihan, bannerLogin, selesai }) {
               <select id="jm" className={K.input} value={jm} aria-invalid={inv('jm')}
                 onChange={(e) => { setJm(e.target.value); clear('jm'); }}>
                 <option value="">-- Pilih --</option>
-                {JAM.map((j) => <option key={j} value={j}>{j}</option>)}
+                {booking.jamBooking.map((j) => <option key={j} value={j}>{j}</option>)}
               </select>
             </Field>
           </div>
