@@ -11,7 +11,7 @@ import { useBooking } from '../logic/booking.jsx'
 import { useAuth } from '../logic/auth.jsx'
 import { useToast } from '../logic/toast.jsx'
 import { rp, openDialog, closeDialog } from '../logic/utils.js'
-import { webImg } from '../supabase.js'
+import { webImg, katImg, prodImg } from '../supabase.js'
 import SubscriptionForm from './Form/SubscriptionForm.jsx'
 
 const isSub = (p) => p.cats.includes('Food') || p.cats.includes('Obat');
@@ -56,11 +56,11 @@ function Home() {
     closeDialog(dlgRef.current);
   }
 
-  /* daftar filter dibangkitkan dari kategori produk yang dimuat.
-     Hanya kategori yang dipakai minimal satu produk yang menjadi
-     tombol. Kategori baru yang dibuat admin langsung muncul
-     sebagai tombol begitu ada produk di dalamnya. */
-  const daftarKategori = [...new Set(shop.PRODUCTS.map((p) => p.nama_kategori).filter(Boolean))]
+  /* daftar filter dibangkitkan dari tabel categories yang dimuat
+     provider shop: SEMUA kategori menjadi tombol, termasuk yang
+     belum punya produk sama sekali. Kategori baru yang dibuat
+     admin langsung muncul sebagai tombol. */
+  const daftarKategori = [...new Set(shop.categories.map((c) => c.nama_kategori).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b));
 
   /* filter + pencarian produk */
@@ -68,6 +68,24 @@ function Home() {
   const list = shop.PRODUCTS.filter((p) =>
     (activeCat === 'All' || p.nama_kategori === activeCat) &&
     (!q || p.nama_produk.toLowerCase().includes(q) || p.nama_kategori.toLowerCase().includes(q)));
+
+  /* Keadaan kosong untuk satu kategori tertentu (bukan Semua dan
+     bukan hasil pencarian) dihiasi gambar placeholder kategori
+     itu, disusun lewat rantai yang sama seperti gambar default
+     produk: bucket "placeholder" dulu lewat katImg, lalu bucket
+     "produk" lewat prodImg. ProdImg yang menelusuri rantainya. */
+  const katAktif = activeCat !== 'All'
+    ? shop.categories.find((c) => c.nama_kategori === activeCat)
+    : null;
+  const tampilGambarKosong = !list.length && !!katAktif && !q;
+  const produkGambarKosong = katAktif ? {
+    id_product: 'kategori-' + katAktif.id_category,
+    nama_produk: katAktif.nama_kategori,
+    imgStorage: '',
+    img: katAktif.gambar_default ? katImg(katAktif.gambar_default) : '',
+    imgProduk: katAktif.gambar_default ? prodImg(katAktif.gambar_default) : '',
+    emoji: '🐾',
+  } : null;
 
   /* ulasan terbaru (dulu ScriptHome.js reviewList) */
   const latest = [...booking.reviews].slice(-3).reverse().map((r) => ({
@@ -213,6 +231,11 @@ function Home() {
               );
             })}
           </div>
+          {tampilGambarKosong && (
+            <div className="mx-auto mt-10 w-40 h-40" aria-hidden="true">
+              <ProdImg p={produkGambarKosong} className="w-full h-full object-contain" />
+            </div>
+          )}
           <p id="empty" className={`text-center py-16 font-semibold text-muted ${list.length ? 'hidden' : ''}`}>
             Produk tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.
           </p>

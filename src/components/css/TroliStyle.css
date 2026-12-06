@@ -4,8 +4,25 @@ html, body, * {
 /* margin: 0; */
 }
 
-a, a img, button, input, select, textarea, [role="button"], summary {
+/* Kursor beruang interaksi untuk elemen yang bisa diklik.
+   Bidang ketik (input teks dan sejenisnya, textarea) memakai
+   kursor teks sistem, dan elemen nonaktif memakai
+   not-allowed; keduanya memang tidak punya varian beruang. */
+a, a img, button, select, [role="button"], summary,
+input[type="checkbox"], input[type="radio"], input[type="range"],
+input[type="file"], input[type="submit"], input[type="button"], input[type="reset"] {
   cursor: var(--cursor-bear-hover), auto;
+}
+
+input[type="text"], input[type="search"], input[type="email"],
+input[type="password"], input[type="number"], input[type="tel"],
+input[type="url"], input[type="date"], input[type="time"],
+input:not([type]), textarea {
+  cursor: text;
+}
+
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
 }
 
 :root {
@@ -95,8 +112,8 @@ body {
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 18px; border-bottom: 1.5px solid var(--line);
 }
-.check-label { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
-.check { width: 20px; height: 20px; accent-color: var(--brand); cursor: pointer; }
+.check-label { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; cursor: var(--cursor-bear-hover), auto; }
+.check { width: 20px; height: 20px; accent-color: var(--brand); cursor: var(--cursor-bear-hover), auto; }
 
 .cart-item {
   display: grid;
@@ -197,7 +214,7 @@ body {
 }
 .search-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(242, 140, 40, .18); }
 
-button { cursor: pointer; }
+button { cursor: var(--cursor-bear-hover), auto; }
 
 /* Product card (wishlist & rekomendasi) */
 .prod { overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
@@ -257,7 +274,7 @@ button { cursor: pointer; }
 .field { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
 .field input, .field textarea { font-weight: 500; }
 .pay-opt {
-  display: flex; align-items: center; gap: 8px; padding: 12px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; padding: 12px; cursor: var(--cursor-bear-hover), auto;
   border: 1.5px solid var(--line); border-radius: 14px; font-weight: 700; font-size: 14px;
   transition: border-color .15s, background .15s;
 }

@@ -62,7 +62,7 @@ export function ShopProvider({ children }) {
     (async () => {
       try {
         const [prodRes, catRes, brandRes, ordRes, odRes, prRes, subRes, sdRes] = await Promise.all([
-          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori, gambar_default, emoji), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
+          supabase.from('products').select('id_product, nama_produk, deskripsi, aturan_dosis_pakai, categories(nama_kategori, gambar_default), brands(nama_brand), product_variants(id_variant, sku, nama_varian, harga, stok)').order('id_product'),
           supabase.from('categories').select('*').order('id_category'),
           supabase.from('brands').select('*').order('id_brand'),
           supabase.from('orders').select('*').order('id_order', { ascending: false }),
@@ -325,27 +325,24 @@ export function ShopProvider({ children }) {
 
   /* panel admin: data master katalog */
 
-  /* Kategori baru harus punya gambar default ATAU emoji, salah
-      satu saja cukup. Bila admin memilih file gambar, urutannya:
-      buat baris kategori, unggah gambar ke bucket "produk" (path
-      kategori/<id>.jpg), lalu catat path itu ke
-      categories.gambar_default. Bila admin hanya mengisi emoji,
-      kategori disimpan dengan emoji itu dan gambar_default tetap
-      kosong. Produk tanpa foto sendiri memakai gambar atau emoji
-      kategorinya (lihat mapProduct di utils). */
-  async function addCategory(nama_kategori, file, emoji) {
+  /* Gambar default kategori sifatnya opsional. Bila admin memilih
+      file gambar, urutannya: buat baris kategori, unggah gambar ke
+      bucket "placeholder" (path kategori/<id>.jpg), lalu catat path
+      itu ke categories.gambar_default. Tanpa file gambar, kategori
+      tetap disimpan dan gambar_default tetap kosong; produk di
+      kategori itu lalu memakai emoji umum dari kode aplikasi
+      sebagai cadangan terakhir (lihat mapProduct di utils). */
+  async function addCategory(nama_kategori, file) {
     if (!supabase) { toast('Database belum tersambung.'); return null; }
-    const emojiIsi = (emoji || '').trim();
-    if (!file && !emojiIsi) { toast('Kategori baru harus punya gambar default atau emoji. Isi salah satu terlebih dahulu.'); return null; }
     const { data: row, error } = await supabase.from('categories')
-      .insert({ nama_kategori, ...(emojiIsi ? { emoji: emojiIsi } : {}) }).select().single();
+      .insert({ nama_kategori }).select().single();
     if (error || !row) { toast('Kategori gagal disimpan ke database. Silakan coba lagi.'); return null; }
     if (!file) {
       setCategories((prev) => [...prev, row]);
       return row;
     }
     const path = `kategori/${row.id_category}.jpg`;
-    const { error: upErr } = await supabase.storage.from('produk')
+    const { error: upErr } = await supabase.storage.from('placeholder')
       .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
     if (upErr) {
       setCategories((prev) => [...prev, row]);
@@ -402,7 +399,7 @@ export function ShopProvider({ children }) {
     if (vErr || !vrow) { toast('Produk berhasil disimpan, tetapi varian produk gagal disimpan.'); return null; }
     const mapped = mapProduct({
       ...prow,
-      categories: kat ? { nama_kategori: kat.nama_kategori, gambar_default: kat.gambar_default ?? null, emoji: kat.emoji ?? null } : null,
+      categories: kat ? { nama_kategori: kat.nama_kategori, gambar_default: kat.gambar_default ?? null } : null,
       brands: brd ? { nama_brand: brd.nama_brand } : null,
       product_variants: [vrow],
     });

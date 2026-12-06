@@ -80,13 +80,15 @@ export function closeDialog(dlg) {
     categories.gambar_default berisi nama file gambarnya
     (diisi admin saat membuat kategori, atau oleh file SQL
     03-isi-dummy.sql untuk kategori bawaan). Tidak ada peta
-    nama-file gambar yang ditulis di kode. Nama file itu dicari
-    dulu di bundel gambar kategori aplikasi (src/kategori lewat
-    katImg); kalau tidak ada di bundel, alamatnya disusun dari
-    bucket "produk" lewat prodImg, seperti kategori buatan admin
-    yang fotonya diunggah ke Storage. Emoji cadangan kategori
-    juga datang dari database, dari kolom categories.emoji.
-    Kategori tanpa emoji jatuh ke emoji hewan umum di mapProduct. */
+    nama-file gambar yang ditulis di kode. Nama file itu disusun
+    menjadi dua alamat Storage berurutan: pertama bucket
+    "placeholder" lewat katImg (img), tempat file gambar default
+    kategori bawaan dan kategori buatan admin diunggah; kedua
+    bucket "produk" lewat prodImg (imgProduk), tempat file
+    gambar kategori lama tinggal. ProdImg mencoba keduanya
+    secara berurutan sesudah foto produk sendiri. Bila semua
+    sumber gambar gagal, cadangan terakhirnya emoji hewan umum
+    dari kode di mapProduct ini, dipilih menurut jenis produknya. */
 export function mapProduct(row) {
   const variants = [...(row.product_variants || [])].sort((a, b) => a.id_variant - b.id_variant);
   const v = variants[0] || {};
@@ -101,7 +103,9 @@ export function mapProduct(row) {
   if (/makanan|snack/.test(kat.toLowerCase())) cats.push('Food');
   if (/obat|vitamin|suplemen/.test(kat.toLowerCase())) cats.push('Obat');
   if (/aksesoris|mainan|kandang|peralatan/.test(kat.toLowerCase())) cats.push('Accessories');
-  const img = row.categories?.gambar_default ? (katImg(row.categories.gambar_default) || prodImg(row.categories.gambar_default)) : '';
+  const gd = row.categories?.gambar_default || '';
+  const img = gd ? katImg(gd) : '';
+  const imgProduk = gd ? prodImg(gd) : '';
   return {
     id: row.id_product,
     id_product: row.id_product,
@@ -112,7 +116,8 @@ export function mapProduct(row) {
     deskripsi: row.deskripsi || '',
     aturan_dosis_pakai: row.aturan_dosis_pakai || null,
     img,
-    emoji: row.categories?.emoji || (isDog ? '🐶' : isCat ? '🐱' : '🐾'),
+    imgProduk,
+    emoji: isDog ? '🐶' : isCat ? '🐱' : '🐾',
     price: Number(v.harga ?? 0),
     stock: v.stok ?? 0,
     variant: {

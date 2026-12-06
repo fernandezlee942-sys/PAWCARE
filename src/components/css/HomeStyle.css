@@ -130,8 +130,25 @@ cursor: var(--cursor-bear), auto;
 /* margin: 0; */
 }
 
-a, a img, button, input, select, textarea, [role="button"], summary {
+/* Kursor beruang interaksi untuk elemen yang bisa diklik.
+   Bidang ketik (input teks dan sejenisnya, textarea) memakai
+   kursor teks sistem, dan elemen nonaktif memakai
+   not-allowed; keduanya memang tidak punya varian beruang. */
+a, a img, button, select, [role="button"], summary,
+input[type="checkbox"], input[type="radio"], input[type="range"],
+input[type="file"], input[type="submit"], input[type="button"], input[type="reset"] {
 cursor: var(--cursor-bear-hover), auto;
+}
+
+input[type="text"], input[type="search"], input[type="email"],
+input[type="password"], input[type="number"], input[type="tel"],
+input[type="url"], input[type="date"], input[type="time"],
+input:not([type]), textarea {
+cursor: text;
+}
+
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+cursor: not-allowed;
 }
 
 /* #endregion */
@@ -509,7 +526,7 @@ html {
   border: var(--border-w) solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  cursor: pointer;
+  cursor: var(--cursor-bear-hover), auto;
 }
 
 .menu-btn span {
@@ -612,7 +629,7 @@ html {
   padding: .5rem 1.1rem;
   border-radius: var(--radius-pill);
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--cursor-bear), auto;
   white-space: nowrap;
   flex-shrink: 0;
   min-height: 44px;
@@ -640,6 +657,7 @@ html {
   border: var(--border-w) solid var(--brand-strong);
   color: var(--brand-strong);
   background: transparent;
+  cursor: var(--cursor-bear-hover), auto;
 }
 
 .btn-ghost:hover {
@@ -655,7 +673,7 @@ html {
   color: var(--brand-strong);
   font-weight: 700;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-bear-hover), auto;
 }
 
 .sub-btn:hover {

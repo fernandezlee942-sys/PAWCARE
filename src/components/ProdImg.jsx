@@ -4,20 +4,20 @@ import { webImg } from '../supabase.js';
 /* Gambar produk dengan fallback berjenjang:
   1) gambar dari Supabase Storage (bucket "produk", file <id>.jpg),
   2) gambar default kategori dari database (categories.gambar_default,
-    nama filenya dicari dulu di bundel src/kategori, lalu di bucket
-    "produk", diisi admin saat membuat kategori),
-  3) emoji kalau keduanya tidak ada / gagal dimuat.
+    nama filenya disusun menjadi alamat bucket "placeholder" dulu,
+    lalu alamat bucket "produk" untuk nama file yang sama),
+  3) emoji kalau semuanya tidak ada / gagal dimuat.
   Selagi gambar asli dimuat, bingkai diisi placeholder (bucket "web",
   file placeholder.jpg) supaya tidak tampak kosong; gambar asli lalu
   muncul dengan fade-in singkat begitu selesai dimuat. Placeholder
   tetap tampil selama tahap fallback berikutnya dimuat juga, dan
   hilang bersih saat semua sumber gagal (emoji yang tampil). */
 function ProdImg({ p, className }) {
-  const sumber = [p.imgStorage, p.img].filter(Boolean);
+  const sumber = [p.imgStorage, p.img, p.imgProduk].filter(Boolean);
   const [tahap, setTahap] = useState(0);
   const [dimuat, setDimuat] = useState(false);
   const [phGagal, setPhGagal] = useState(false);
-  useEffect(() => { setTahap(0); setDimuat(false); }, [p.id_product, p.imgStorage, p.img]);
+  useEffect(() => { setTahap(0); setDimuat(false); }, [p.id_product, p.imgStorage, p.img, p.imgProduk]);
   if (tahap >= sumber.length) return <span aria-hidden="true">{p.emoji || '🐾'}</span>;
   const placeholder = webImg('placeholder.jpg');
   return (

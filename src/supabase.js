@@ -19,8 +19,11 @@ export const supabase = SB_URL && SB_KEY ? createClient(SB_URL, SB_KEY) : null;
     beranda, galeri, favicon) dari bucket publik "web" (dibuat
     supabase-setup.sql bagian 9).
     prodImg: gambar PRODUK (foto per produk <id>.jpg disusun di
-    shop.jsx; gambar default kategori dari categories.gambar_default)
-    dari bucket publik "produk" (bagian 8).
+    shop.jsx) dari bucket publik "produk" (bagian 7).
+    katImg: gambar DEFAULT KATEGORI (nama file dari
+    categories.gambar_default) dari bucket publik "placeholder"
+    (bagian 8); alamat bucket "produk" untuk nama file yang sama
+    tetap disusun prodImg sebagai sumber cadangan berikutnya.
     Aplikasi tidak lagi membawa file gambar lokal. File-file itu
     diunggah sekali dari folder upload-gambar/ (subfolder web/ dan
     produk/). getPublicUrl hanya menyusun alamat, tidak memeriksa
@@ -29,15 +32,18 @@ const gambarWebBundel = import.meta.glob('./web/*', { eager: true, query: '?url'
 export const webImg = (name) => gambarWebBundel[`./web/${name}`] || '';
 export const prodImg = (name) => (supabase ? supabase.storage.from('produk').getPublicUrl(name).data.publicUrl : '');
 
-/* Gambar default kategori yang terbundel di dalam aplikasi
-    (folder src/kategori). Nama file dari categories.gambar_default
-    dicari dulu di bundel ini; kategori bawaan memakai file bundel
-    supaya gambarnya ikut terbit bersama aplikasi tanpa unggahan
-    Storage. Nama yang tidak ada di bundel (misalnya kategori baru
-    buatan admin) dikembalikan kosong, dan mapProduct melanjutkan
-    ke alamat bucket "produk" lewat prodImg seperti sebelumnya. */
-const gambarKategoriBundel = import.meta.glob('./kategori/*', { eager: true, query: '?url', import: 'default' });
-export const katImg = (name) => gambarKategoriBundel[`./kategori/${name}`] || '';
+/* Gambar default kategori dari bucket publik "placeholder"
+    (dibuat file SQL 01-buat-tabel.sql bagian 8). Nama file dari
+    categories.gambar_default disusun menjadi alamat publik di
+    bucket ini lewat katImg. File gambar kategori bawaan diunggah
+    sekali dari paket upload-bucket-placeholder.zip, dan gambar
+    kategori baru buatan admin diunggah ke bucket yang sama oleh
+    addCategory di shop.jsx. Kategori lama yang file
+    gambarnya tinggal di bucket "produk" tetap dilayani dari
+    sana: mapProduct menaruh alamat prodImg untuk nama file yang
+    sama sesudah alamat ini sebagai sumber cadangan berikutnya.
+    getPublicUrl hanya menyusun alamat, tidak memeriksa file ada. */
+export const katImg = (name) => (supabase ? supabase.storage.from('placeholder').getPublicUrl(name).data.publicUrl : '');
 
 export const DB_NOT_READY_MSG =
   'Database belum tersambung. Isi file .env (VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY), lalu restart npm run dev.';
