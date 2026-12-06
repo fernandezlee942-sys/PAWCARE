@@ -12,11 +12,13 @@ import Troli from './components/Troli';
 import Account from './components/Account';
 import Item from './components/Item';
 import Admin from './components/Admin';
+import Staff from './components/Staff';
 import Forbidden from './components/403';
 import NotFound from './components/404';
+import { webImg } from './supabase.js';
 
-// Gulir ke elemen tujuan saat URL memakai hash (mis. /#produk, /vet#booking),
-// dan kembali ke atas saat pindah halaman tanpa hash.
+/* Gulir ke elemen tujuan saat URL memakai hash (mis. /#produk, /vet#booking),
+    dan kembali ke atas saat pindah halaman tanpa hash. */
 function ScrollToHash() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -30,6 +32,17 @@ function ScrollToHash() {
 }
 
 function App() {
+
+  /* Kursor beruang sekarang tinggal di bucket Storage "web"; CSS tidak
+      bisa menyusun URL-nya, jadi URL-nya dipasang sekali di sini sebagai
+      CSS custom property yang dipakai 4 stylesheet (cursor: var(--...)). */
+  useEffect(() => {
+    const bear = webImg('BearCursor.png');
+    const bearHover = webImg('BearCursorInteraction.png');
+    if (bear) document.documentElement.style.setProperty('--cursor-bear', `url("${bear}")`);
+    if (bearHover) document.documentElement.style.setProperty('--cursor-bear-hover', `url("${bearHover}")`);
+  }, []);
+
   return (
     <ToastProvider>
       <AuthProvider>
@@ -46,6 +59,7 @@ function App() {
           <Route path="/account" element={<Account />} />
           <Route path="/item/:id" element={<Item />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/staff" element={<Staff />} />
           <Route path="/403" element={<Forbidden />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
